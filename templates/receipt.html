@@ -1,0 +1,38 @@
+{% extends 'base.html' %}
+{% block title %}WENURA STORES | Receipt{% endblock %}
+{% block content %}
+<div class="container py-4">
+  <div class="receipt-box">
+    <h2 class="text-center">WENURA STORES</h2>
+    <p class="text-center mb-1">123 Main Street, Colombo 03</p>
+    <p class="text-center mb-3">+94 11 234 5678</p>
+    <div class="row mb-2"><div class="col-6">Bill Number</div><div class="col-6 text-end">{{ sale.bill_number }}</div></div>
+    <div class="row mb-2"><div class="col-6">Date</div><div class="col-6 text-end">{{ sale.sale_datetime }}</div></div>
+    <div class="row mb-2"><div class="col-6">Cashier</div><div class="col-6 text-end">{{ sale.cashier_name }}</div></div>
+    <div class="row mb-2"><div class="col-6">Customer</div><div class="col-6 text-end">{{ sale.customer_name or 'Walk-in Customer' }}</div></div>
+    <hr>
+    <table class="table table-sm">
+      <thead><tr><th>Product</th><th>Qty</th><th>Price</th><th>Discount</th><th>Total</th></tr></thead>
+      <tbody>
+        {% for item in items %}
+        <tr>
+          <td>{{ item.product_name }}</td>
+          <td>{{ item.quantity }}</td>
+          <td>Rs. {{ '%.2f'|format(item.unit_price) }}</td>
+          <td>Rs. {{ '%.2f'|format(item.discount_amount) }}</td>
+          <td>Rs. {{ '%.2f'|format(item.line_total) }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    <hr>
+    <div class="row"><div class="col-6">Subtotal</div><div class="col-6 text-end">Rs. {{ '%.2f'|format(sale.subtotal) }}</div></div>
+    <div class="row"><div class="col-6">Discount</div><div class="col-6 text-end">Rs. {{ '%.2f'|format(sale.discount_amount) }}</div></div>
+    <div class="row"><div class="col-6">Total</div><div class="col-6 text-end"><strong>Rs. {{ '%.2f'|format(sale.total) }}</strong></div></div>
+    <div class="row"><div class="col-6">Cash Received</div><div class="col-6 text-end">Rs. {{ '%.2f'|format(sale.cash_received) }}</div></div>
+    <div class="row"><div class="col-6">Change</div><div class="col-6 text-end">Rs. {{ '%.2f'|format(sale.change_amount) }}</div></div>
+    <hr>
+    <p class="text-center fw-bold">THANK YOU!<br>COME AGAIN!</p>
+  </div>
+</div>
+{% endblock %}

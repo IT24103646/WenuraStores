@@ -1,0 +1,27 @@
+{% extends 'base.html' %}
+{% block title %}WENURA STORES | Users{% endblock %}
+{% block page_title %}Users{% endblock %}
+{% block content %}
+<div class="container-fluid">
+  <div class="panel">
+    <div class="table-responsive">
+      <table class="table table-striped">
+        <thead><tr><th>Username</th><th>Name</th><th>Role</th><th>Email</th></tr></thead>
+        <tbody id="usersTableBody"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+async function loadUsers() {
+  const response = await fetch('/api/users');
+  const data = await response.json();
+  document.getElementById('usersTableBody').innerHTML = data.map(user => `
+    <tr><td>${user.username}</td><td>${user.full_name}</td><td>${user.role}</td><td>${user.email || '-'}</td></tr>
+  `).join('');
+}
+loadUsers();
+</script>
+{% endblock %}

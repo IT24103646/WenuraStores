@@ -1,0 +1,200 @@
+{% extends 'base.html' %}
+
+{% block title %}WENURA STORES | Login{% endblock %}
+
+{% block auth_content %}
+
+<!-- =========================================
+     WENURA STORES 3D LOGIN PAGE
+========================================= -->
+
+<div class="login-scene-page">
+
+    <!-- 3D Background -->
+    <div id="bg3d"></div>
+
+
+    <!-- =====================================
+         3D STORE
+    ====================================== -->
+
+    <div class="store-3d" id="store3d">
+
+        <div class="store-building">
+
+            <!-- Roof -->
+            <div class="store-roof">
+                WENURA
+            </div>
+
+
+            <!-- Front -->
+            <div class="store-front">
+
+                <!-- Store Sign -->
+                <div class="store-sign">
+                    🛒 WENURA STORES
+                </div>
+
+
+                <!-- Door -->
+                <div class="store-door">
+                    <span>ENTER</span>
+                </div>
+
+
+                <!-- Window -->
+                <div class="store-window">
+                    <span>FRESH</span>
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- =====================================
+         CLICK INSTRUCTION
+    ====================================== -->
+
+    <div class="click-instruction" id="clickInstruction">
+
+        <div class="click-icon">
+            👆
+        </div>
+
+        <div>
+            <strong>Welcome to WENURA STORES</strong>
+            <br>
+            <span>Click the store to login</span>
+        </div>
+
+    </div>
+
+
+    <!-- =====================================
+         LOGIN CARD
+    ====================================== -->
+
+    <div class="login-card glass-card" id="loginCard">
+
+        <!-- Close Button -->
+        <button
+            type="button"
+            class="login-close"
+            id="loginClose">
+            ×
+        </button>
+
+
+        <!-- Brand -->
+        <div class="login-brand">
+            WENURA STORES
+        </div>
+
+
+        <h3>
+            Store Login
+        </h3>
+
+
+        <p class="text-muted">
+            Admin and cashier access available.
+        </p>
+
+
+        <!-- Error Message -->
+
+        {% if error %}
+
+        <div class="alert alert-danger">
+
+            {{ error }}
+
+        </div>
+
+        {% endif %}
+
+
+        <!-- Login Form -->
+
+        <form method="post">
+
+            <!-- Username -->
+
+            <div class="mb-3">
+
+                <label class="form-label">
+                    Username
+                </label>
+
+                <input
+                    type="text"
+                    name="username"
+                    class="form-control"
+                    placeholder="Enter username"
+                    autocomplete="username"
+                    required>
+
+            </div>
+
+
+            <!-- Password -->
+
+            <div class="mb-3">
+
+                <label class="form-label">
+                    Password
+                </label>
+
+                <input
+                    type="password"
+                    name="password"
+                    class="form-control"
+                    placeholder="Enter password"
+                    autocomplete="current-password"
+                    required>
+
+            </div>
+
+
+            <!-- Login Button -->
+
+            <button
+                class="btn btn-primary w-100 login-btn"
+                type="submit">
+
+                Login
+
+            </button>
+
+        </form>
+
+
+        <!-- Demo Users -->
+
+        <div class="demo-box mt-3">
+
+            <strong>
+                Demo Users
+            </strong>
+
+            <div>
+                <strong>Admin:</strong>
+                admin / admin123
+            </div>
+
+            <div>
+                <strong>Cashier:</strong>
+                cashier / cashier123
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

@@ -1,0 +1,49 @@
+{% extends 'base.html' %}
+{% block title %}WENURA STORES | Inventory{% endblock %}
+{% block page_title %}Inventory{% endblock %}
+{% block content %}
+<div class="container-fluid">
+  <div class="panel">
+    <div class="row g-3 mb-3">
+      <div class="col-md-8"><input id="stockSearch" class="form-control" placeholder="Search stock items..."></div>
+      <div class="col-md-4 text-end"><button class="btn btn-primary" id="adjustStockBtn">Adjust Stock</button></div>
+    </div>
+    <div class="table-responsive">
+      <table class="table table-striped">
+        <thead><tr><th>Product</th><th>Stock</th><th>Min Stock</th><th>Status</th></tr></thead>
+        <tbody id="inventoryTableBody"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+async function loadInventory(query='') {
+  const response = await fetch(`/api/products?q=${encodeURIComponent(query)}`);
+  const data = await response.json();
+  const tbody = document.getElementById('inventoryTableBody');
+  tbody.innerHTML = data.map(product => {
+    const status = Number(product.current_stock) <= Number(product.minimum_stock_level) ? '<span class="badge bg-warning text-dark">LOW STOCK</span>' : '<span class="badge bg-success">OK</span>';
+    return `<tr><td>${product.product_name}</td><td>${product.current_stock}</td><td>${product.minimum_stock_level}</td><td>${status}</td></tr>`;
+  }).join('');
+}
+
+document.getElementById('stockSearch').addEventListener('input', (e) => loadInventory(e.target.value));
+document.getElementById('adjustStockBtn').addEventListener('click', async () => {
+  const productId = prompt('Enter Product ID');
+  const quantity = prompt('Enter quantity adjustment (positive or negative)');
+  const reason = prompt('Reason for adjustment');
+  if (!productId || !quantity || !reason) return alert('All values are required.');
+  const response = await fetch('/api/stock-adjustment', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ product_id: productId, quantity, reason })
+  });
+  const result = await response.json();
+  alert(result.message || 'Adjusted.');
+  loadInventory();
+});
+loadInventory();
+</script>
+{% endblock %}

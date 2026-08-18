@@ -1,0 +1,40 @@
+{% extends 'base.html' %}
+{% block title %}WENURA STORES | Purchases{% endblock %}
+{% block page_title %}Stock In{% endblock %}
+{% block content %}
+<div class="container-fluid">
+  <div class="panel">
+    <h5>Record Stock In</h5>
+    <form id="purchaseForm" class="row g-3">
+      <div class="col-md-3"><label class="form-label">Product</label><select id="purchase_product" class="form-select">{% for product in products %}<option value="{{ product.product_id }}">{{ product.product_name }}</option>{% endfor %}</select></div>
+      <div class="col-md-3"><label class="form-label">Supplier</label><select id="purchase_supplier" class="form-select">{% for supplier in suppliers %}<option value="{{ supplier.supplier_id }}">{{ supplier.supplier_name }}</option>{% endfor %}</select></div>
+      <div class="col-md-2"><label class="form-label">Quantity</label><input id="purchase_quantity" type="number" min="1" class="form-control" required></div>
+      <div class="col-md-2"><label class="form-label">Buying Price</label><input id="purchase_price" type="number" step="0.01" class="form-control" required></div>
+      <div class="col-md-2"><label class="form-label">Reference</label><input id="purchase_reference" class="form-control"></div>
+      <div class="col-md-12"><button class="btn btn-primary" type="submit">Save Stock In</button></div>
+    </form>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+document.getElementById('purchaseForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const payload = {
+    product_id: document.getElementById('purchase_product').value,
+    supplier_id: document.getElementById('purchase_supplier').value,
+    quantity: document.getElementById('purchase_quantity').value,
+    buying_price: document.getElementById('purchase_price').value,
+    reference_number: document.getElementById('purchase_reference').value
+  };
+  const response = await fetch('/api/purchases', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload)
+  });
+  const result = await response.json();
+  alert(result.message || 'Saved.');
+  e.target.reset();
+});
+</script>
+{% endblock %}

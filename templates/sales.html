@@ -1,0 +1,35 @@
+{% extends 'base.html' %}
+{% block title %}WENURA STORES | Sales{% endblock %}
+{% block page_title %}Sales{% endblock %}
+{% block content %}
+<div class="container-fluid">
+  <div class="panel">
+    <div class="table-responsive">
+      <table class="table table-striped">
+        <thead><tr><th>Bill</th><th>Customer</th><th>Cashier</th><th>Total</th><th>Date</th></tr></thead>
+        <tbody id="salesTableBody"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+async function loadSales() {
+  const response = await fetch('/api/reports?type=daily');
+  const data = await response.json();
+  const rows = Array.isArray(data) ? data : data.sales || [];
+  const tbody = document.getElementById('salesTableBody');
+  tbody.innerHTML = rows.map(row => `
+    <tr>
+      <td>${row.bill_number || 'N/A'}</td>
+      <td>${row.customer_name || 'Walk-in'}</td>
+      <td>${row.cashier_name || 'Cashier'}</td>
+      <td>Rs. ${Number(row.total || 0).toFixed(2)}</td>
+      <td>${row.sale_datetime || ''}</td>
+    </tr>
+  `).join('');
+}
+loadSales();
+</script>
+{% endblock %}

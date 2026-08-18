@@ -1,0 +1,94 @@
+{% extends 'base.html' %}
+{% block title %}WENURA STORES | Customers{% endblock %}
+{% block page_title %}Customers{% endblock %}
+{% block content %}
+<div class="container-fluid">
+  <div class="panel">
+    <div class="row g-3 mb-3">
+      <div class="col-md-6"><input id="customerSearchInput" class="form-control" placeholder="Search customers..."></div>
+      <div class="col-md-6 text-end"><button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#customerModal">Add Customer</button></div>
+    </div>
+    <div class="table-responsive">
+      <table class="table table-striped">
+        <thead><tr><th>ID</th><th>Name</th><th>Phone</th><th>Special Discount</th><th>Actions</th></tr></thead>
+        <tbody id="customersTableBody"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<div class="modal fade" id="customerModal" tabindex="-1">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header"><h5 class="modal-title">Customer</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+      <div class="modal-body">
+        <form id="customerForm">
+          <input type="hidden" id="customer_id">
+          <div class="mb-3"><label class="form-label">Name</label><input id="customer_name" class="form-control" required></div>
+          <div class="mb-3"><label class="form-label">Phone</label><input id="customer_phone" class="form-control" required></div>
+          <div class="mb-3"><label class="form-label">Special Discount %</label><input id="customer_discount" type="number" step="0.01" class="form-control" value="0"></div>
+        </form>
+      </div>
+      <div class="modal-footer"><button class="btn btn-secondary" data-bs-dismiss="modal">Close</button><button id="saveCustomerBtn" class="btn btn-primary">Save</button></div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+async function loadCustomers(query='') {
+  const response = await fetch(`/api/customers?q=${encodeURIComponent(query)}`);
+  const data = await response.json();
+  const tbody = document.getElementById('customersTableBody');
+  tbody.innerHTML = data.map(customer => `
+    <tr>
+      <td>${customer.customer_id}</td>
+      <td>${customer.name}</td>
+      <td>${customer.phone}</td>
+      <td>${customer.special_discount}%</td>
+      <td><button class="btn btn-sm btn-warning edit-customer" data-id="${customer.customer_id}">Edit</button></td>
+    </tr>
+  `).join('');
+  document.querySelectorAll('.edit-customer').forEach(button => {
+    button.addEventListener('click', () => openEditCustomer(Number(button.dataset.id)));
+  });
+}
+
+async function openEditCustomer(id) {
+  const response = await fetch(`/api/customers?q=${encodeURIComponent('')}`);
+  const rows = await response.json();
+  const customer = rows.find(row => Number(row.customer_id) === Number(id));
+  if (!customer) return;
+  document.getElementById('customer_id').value = customer.customer_id;
+  document.getElementById('customer_name').value = customer.name;
+  document.getElementById('customer_phone').value = customer.phone;
+  document.getElementById('customer_discount').value = customer.special_discount || 0;
+  new bootstrap.Modal(document.getElementById('customerModal')).show();
+}
+
+async function saveCustomer() {
+  const payload = {
+    customer_id: document.getElementById('customer_id').value || null,
+    name: document.getElementById('customer_name').value,
+    phone: document.getElementById('customer_phone').value,
+    special_discount: document.getElementById('customer_discount').value
+  };
+  const method = payload.customer_id ? 'PUT' : 'POST';
+  const response = await fetch('/api/customers', {
+    method,
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload)
+  });
+  const result = await response.json();
+  alert(result.message || 'Saved.');
+  const modal = bootstrap.Modal.getInstance(document.getElementById('customerModal'));
+  modal.hide();
+  document.getElementById('customerForm').reset();
+  loadCustomers();
+}
+
+document.getElementById('customerSearchInput').addEventListener('input', (e) => loadCustomers(e.target.value));
+document.getElementById('saveCustomerBtn').addEventListener('click', saveCustomer);
+loadCustomers();
+</script>
+{% endblock %}

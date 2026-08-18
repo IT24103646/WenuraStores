@@ -1,0 +1,63 @@
+{% extends 'base.html' %}
+{% block title %}WENURA STORES | Reports{% endblock %}
+{% block page_title %}Reports{% endblock %}
+{% block content %}
+<div class="container-fluid">
+  <div class="panel">
+    <div class="row g-3 mb-3">
+      <div class="col-md-3"><label class="form-label">Start Date</label><input type="date" id="startDate" class="form-control"></div>
+      <div class="col-md-3"><label class="form-label">End Date</label><input type="date" id="endDate" class="form-control"></div>
+      <div class="col-md-3 align-self-end"><button class="btn btn-primary" id="customReportBtn">Generate Custom Report</button></div>
+    </div>
+    <div id="reportSummary" class="mb-3"></div>
+    <div class="table-responsive">
+      <table class="table table-striped"><thead><tr><th>Date</th><th>Bills</th><th>Sales</th><th>Discounts</th><th>Cash Collected</th></tr></thead><tbody id="reportsTableBody"></tbody></table>
+    </div>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+async function loadDailyReport() {
+  const response = await fetch('/api/reports?type=daily');
+  const data = await response.json();
+  const rows = Array.isArray(data) ? data : [data];
+  renderReport(rows);
+}
+
+async function loadCustomReport() {
+  const start = document.getElementById('startDate').value;
+  const end = document.getElementById('endDate').value;
+  if (!start || !end) return alert('Please choose both dates.');
+  const response = await fetch(`/api/reports?type=custom&start_date=${start}&end_date=${end}`);
+  const data = await response.json();
+  if (!response.ok) { alert(data.message); return; }
+  renderReport(data.sales || [], data);
+}
+
+function renderReport(rows, summary = null) {
+  const tbody = document.getElementById('reportsTableBody');
+  tbody.innerHTML = rows.map(row => `
+    <tr>
+      <td>${row.sale_date || row.period || row.sale_datetime || 'N/A'}</td>
+      <td>${row.bills || 0}</td>
+      <td>Rs. ${Number(row.total_sales || row.total || 0).toFixed(2)}</td>
+      <td>Rs. ${Number(row.discounts || row.discount_amount || 0).toFixed(2)}</td>
+      <td>Rs. ${Number(row.cash_received || row.cash_collected || 0).toFixed(2)}</td>
+    </tr>
+  `).join('');
+  if (summary) {
+    document.getElementById('reportSummary').innerHTML = `
+      <div class="alert alert-info">
+        Total Sales: Rs. ${Number(summary.total_sales || 0).toFixed(2)} | Bills: ${summary.bills || 0} | Discounts: Rs. ${Number(summary.discounts || 0).toFixed(2)} | Cash Collected: Rs. ${Number(summary.cash_collected || 0).toFixed(2)}
+      </div>
+    `;
+  } else {
+    document.getElementById('reportSummary').innerHTML = '';
+  }
+}
+
+document.getElementById('customReportBtn').addEventListener('click', loadCustomReport);
+loadDailyReport();
+</script>
+{% endblock %}

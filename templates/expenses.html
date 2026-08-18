@@ -1,0 +1,49 @@
+{% extends 'base.html' %}
+{% block title %}WENURA STORES | Expenses{% endblock %}
+{% block page_title %}Expenses{% endblock %}
+{% block content %}
+<div class="container-fluid">
+  <div class="panel mb-4">
+    <h5>Add Expense</h5>
+    <form id="expenseForm" class="row g-3">
+      <div class="col-md-3"><label class="form-label">Category</label><input id="expenseCategory" class="form-control" required></div>
+      <div class="col-md-3"><label class="form-label">Amount</label><input id="expenseAmount" type="number" step="0.01" class="form-control" required></div>
+      <div class="col-md-3"><label class="form-label">Date</label><input id="expenseDate" type="date" class="form-control" required></div>
+      <div class="col-md-3"><label class="form-label">Description</label><input id="expenseDescription" class="form-control"></div>
+      <div class="col-12"><button class="btn btn-primary" type="submit">Save Expense</button></div>
+    </form>
+  </div>
+  <div class="panel">
+    <div class="table-responsive">
+      <table class="table table-striped"><thead><tr><th>Category</th><th>Amount</th><th>Description</th><th>Date</th></tr></thead><tbody id="expensesTableBody"></tbody></table>
+    </div>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+async function loadExpenses() {
+  const response = await fetch('/api/expenses');
+  const data = await response.json();
+  document.getElementById('expensesTableBody').innerHTML = data.map(item => `
+    <tr><td>${item.category}</td><td>Rs. ${Number(item.amount).toFixed(2)}</td><td>${item.description || '-'}</td><td>${item.expense_date}</td></tr>
+  `).join('');
+}
+
+document.getElementById('expenseForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const payload = {
+    category: document.getElementById('expenseCategory').value,
+    amount: document.getElementById('expenseAmount').value,
+    expense_date: document.getElementById('expenseDate').value,
+    description: document.getElementById('expenseDescription').value
+  };
+  const response = await fetch('/api/expenses', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
+  const result = await response.json();
+  alert(result.message || 'Saved.');
+  e.target.reset();
+  loadExpenses();
+});
+loadExpenses();
+</script>
+{% endblock %}

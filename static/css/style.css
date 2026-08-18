@@ -1,0 +1,883 @@
+/* =========================================
+   WENURA STORES - 3D UI UPGRADE
+========================================= */
+
+/* Main background */
+body {
+    background:
+        radial-gradient(circle at 10% 20%, rgba(42, 157, 143, 0.12), transparent 30%),
+        radial-gradient(circle at 90% 80%, rgba(29, 53, 87, 0.12), transparent 30%),
+        #f4f7fb;
+    perspective: 1200px;
+}
+
+
+/* =========================================
+   SIDEBAR 3D
+========================================= */
+
+.sidebar {
+    position: relative;
+    background:
+        linear-gradient(145deg, #071d31, #0c2d48 45%, #12395b);
+    
+    box-shadow:
+        8px 0 30px rgba(0, 0, 0, 0.20),
+        inset -1px 0 rgba(255,255,255,0.08);
+
+    transform-style: preserve-3d;
+    z-index: 10;
+}
+
+.sidebar::before {
+    content: "";
+    position: absolute;
+    width: 180px;
+    height: 180px;
+    border-radius: 50%;
+    background: rgba(42, 157, 143, 0.12);
+    filter: blur(40px);
+    top: 30px;
+    left: 20px;
+    pointer-events: none;
+}
+
+
+/* Brand */
+
+.brand {
+    position: relative;
+    text-shadow:
+        0 2px 0 #071d31,
+        0 5px 12px rgba(0,0,0,.35);
+
+    transform: translateZ(25px);
+}
+
+
+/* Sidebar links */
+
+.nav-link {
+    position: relative;
+    transition:
+        transform .25s ease,
+        box-shadow .25s ease,
+        background .25s ease;
+}
+
+.nav-link:hover {
+    transform: translateX(8px) translateZ(12px);
+    
+    background:
+        linear-gradient(
+            90deg,
+            rgba(255,255,255,.16),
+            rgba(255,255,255,.05)
+        );
+
+    box-shadow:
+        0 8px 20px rgba(0,0,0,.20);
+}
+
+.nav-link.active {
+    transform: translateX(5px);
+
+    background:
+        linear-gradient(
+            90deg,
+            rgba(42,157,143,.35),
+            rgba(255,255,255,.08)
+        );
+
+    box-shadow:
+        0 8px 20px rgba(0,0,0,.18);
+}
+
+
+/* =========================================
+   MAIN CONTENT
+========================================= */
+
+.main-content {
+    position: relative;
+    z-index: 1;
+}
+
+
+/* =========================================
+   TOPBAR
+========================================= */
+
+.topbar {
+    position: relative;
+}
+
+.user-pill {
+    transition:
+        transform .25s ease,
+        box-shadow .25s ease;
+}
+
+.user-pill:hover {
+    transform:
+        translateY(-4px)
+        translateZ(10px);
+
+    box-shadow:
+        0 12px 25px rgba(0,0,0,.14);
+}
+
+
+/* =========================================
+   STAT CARDS - BIG 3D EFFECT
+========================================= */
+
+.stat-card {
+    position: relative;
+    overflow: hidden;
+
+    border: 1px solid rgba(255,255,255,.7);
+
+    background:
+        linear-gradient(
+            145deg,
+            rgba(255,255,255,.98),
+            rgba(245,248,252,.95)
+        );
+
+    box-shadow:
+        0 10px 25px rgba(0,0,0,.08),
+        0 25px 50px rgba(0,0,0,.05);
+
+    transform-style: preserve-3d;
+
+    transition:
+        transform .35s ease,
+        box-shadow .35s ease;
+}
+
+
+/* Light reflection */
+
+.stat-card::before {
+    content: "";
+    position: absolute;
+
+    width: 180px;
+    height: 180px;
+
+    border-radius: 50%;
+
+    background: rgba(42,157,143,.10);
+
+    filter: blur(35px);
+
+    top: -90px;
+    right: -60px;
+
+    transition: .4s ease;
+}
+
+
+.stat-card:hover {
+    transform:
+        perspective(900px)
+        rotateX(5deg)
+        rotateY(-5deg)
+        translateY(-10px);
+
+    box-shadow:
+        0 20px 35px rgba(0,0,0,.12),
+        0 35px 70px rgba(0,0,0,.10);
+}
+
+
+.stat-card:hover::before {
+    transform: scale(1.5);
+}
+
+
+/* Text pops forward */
+
+.stat-card span,
+.stat-card h3 {
+    position: relative;
+    transform: translateZ(20px);
+}
+
+
+/* =========================================
+   PANELS
+========================================= */
+
+.panel {
+    position: relative;
+
+    border: 1px solid rgba(255,255,255,.7);
+
+    background:
+        linear-gradient(
+            145deg,
+            rgba(255,255,255,.98),
+            rgba(248,250,253,.96)
+        );
+
+    box-shadow:
+        0 10px 30px rgba(0,0,0,.07);
+
+    transform-style: preserve-3d;
+
+    transition:
+        transform .3s ease,
+        box-shadow .3s ease;
+}
+
+
+.panel:hover {
+    transform:
+        translateY(-5px)
+        perspective(1000px)
+        rotateX(2deg);
+
+    box-shadow:
+        0 18px 40px rgba(0,0,0,.11);
+}
+
+
+.panel h5 {
+    transform: translateZ(15px);
+}
+
+
+/* =========================================
+   PRODUCT CARDS - 3D
+========================================= */
+
+.product-card {
+    position: relative;
+
+    background:
+        linear-gradient(
+            145deg,
+            #ffffff,
+            #f2f6fa
+        );
+
+    border: 1px solid rgba(210,220,230,.8);
+
+    box-shadow:
+        0 8px 18px rgba(0,0,0,.07);
+
+    transform-style: preserve-3d;
+
+    transition:
+        transform .35s ease,
+        box-shadow .35s ease;
+}
+
+
+.product-card:hover {
+    transform:
+        perspective(800px)
+        rotateX(6deg)
+        rotateY(-6deg)
+        translateY(-10px)
+        scale(1.02);
+
+    box-shadow:
+        12px 20px 35px rgba(0,0,0,.15);
+}
+
+
+.product-card > * {
+    position: relative;
+    transform: translateZ(18px);
+}
+
+
+/* =========================================
+   BUTTON 3D
+========================================= */
+
+.btn {
+    transition:
+        transform .2s ease,
+        box-shadow .2s ease;
+}
+
+
+.btn:hover {
+    transform:
+        translateY(-3px)
+        scale(1.02);
+
+    box-shadow:
+        0 8px 18px rgba(0,0,0,.18);
+}
+
+
+.btn:active {
+    transform:
+        translateY(2px)
+        scale(.98);
+}
+
+
+/* =========================================
+   QUANTITY BUTTONS
+========================================= */
+
+.qty-btn {
+    transition: .2s ease;
+}
+
+.qty-btn:hover {
+    background: #12395b;
+    color: white;
+
+    transform: translateY(-2px);
+
+    box-shadow:
+        0 4px 10px rgba(0,0,0,.15);
+}
+
+
+/* =========================================
+   RECEIPT
+========================================= */
+
+.receipt-box {
+    border-radius: 18px;
+
+    box-shadow:
+        0 15px 35px rgba(0,0,0,.10);
+
+    transition: .3s ease;
+}
+
+.receipt-box:hover {
+    transform:
+        translateY(-5px);
+
+    box-shadow:
+        0 25px 50px rgba(0,0,0,.14);
+}
+
+
+/* =========================================
+   INPUTS
+========================================= */
+
+.form-control,
+.form-select {
+    transition:
+        transform .2s ease,
+        box-shadow .2s ease,
+        border-color .2s ease;
+}
+
+
+.form-control:focus,
+.form-select:focus {
+    transform: translateY(-2px);
+
+    box-shadow:
+        0 6px 18px rgba(42,157,143,.18);
+
+    border-color: #2a9d8f;
+}
+
+
+/* =========================================
+   LOGIN CARD 3D
+========================================= */
+
+.login-card {
+    transform-style: preserve-3d;
+
+    transition:
+        transform .4s ease,
+        box-shadow .4s ease;
+}
+
+
+.login-card:hover {
+    transform:
+        perspective(1000px)
+        rotateX(3deg)
+        rotateY(-3deg)
+        translateY(-8px);
+
+    box-shadow:
+        0 25px 60px rgba(0,0,0,.30);
+}
+
+
+/* =========================================
+   MOBILE
+========================================= */
+
+@media (max-width: 900px) {
+
+    .sidebar {
+        box-shadow:
+            0 8px 25px rgba(0,0,0,.15);
+    }
+
+    .stat-card:hover,
+    .product-card:hover,
+    .panel:hover {
+        transform: translateY(-6px);
+    }
+}
+/* =====================================
+   WENURA STORES 3D LOGIN SCENE
+===================================== */
+
+#bg3d {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+
+    background:
+        radial-gradient(
+            circle at center,
+            #164e63 0%,
+            #0f172a 45%,
+            #020617 100%
+        );
+
+    z-index: 0;
+}
+
+
+/* 3D scene */
+
+.store-3d {
+    position: absolute;
+
+    left: 50%;
+    top: 45%;
+
+    width: 420px;
+    height: 320px;
+
+    transform:
+        translate(-50%, -50%)
+        perspective(900px)
+        rotateX(8deg)
+        rotateY(-12deg);
+
+    transform-style: preserve-3d;
+
+    cursor: pointer;
+
+    animation:
+        storeFloat 4s ease-in-out infinite;
+
+    transition: transform .6s ease;
+}
+
+
+/* Hover */
+
+.store-3d:hover {
+    transform:
+        translate(-50%, -50%)
+        perspective(900px)
+        rotateX(4deg)
+        rotateY(15deg)
+        scale(1.08);
+}
+
+
+/* Store building */
+
+.store-building {
+    position: absolute;
+
+    width: 100%;
+    height: 100%;
+
+    transform-style: preserve-3d;
+
+    background:
+        linear-gradient(
+            145deg,
+            #1e293b,
+            #334155
+        );
+
+    border-radius: 18px;
+
+    box-shadow:
+        0 35px 80px rgba(0,0,0,.55),
+        inset 0 1px rgba(255,255,255,.15);
+}
+
+
+/* Roof */
+
+.store-roof {
+    position: absolute;
+
+    left: -25px;
+    top: -65px;
+
+    width: 470px;
+    height: 90px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    font-size: 34px;
+    font-weight: 900;
+
+    letter-spacing: 8px;
+
+    color: white;
+
+    background:
+        linear-gradient(
+            135deg,
+            #0f766e,
+            #14b8a6,
+            #0f766e
+        );
+
+    border-radius: 18px 18px 8px 8px;
+
+    box-shadow:
+        0 15px 30px rgba(0,0,0,.35);
+
+    transform:
+        translateZ(45px);
+
+    text-shadow:
+        0 4px 10px rgba(0,0,0,.4);
+}
+
+
+/* Store front */
+
+.store-front {
+    position: absolute;
+
+    inset: 25px;
+
+    background:
+        linear-gradient(
+            145deg,
+            #475569,
+            #1e293b
+        );
+
+    border-radius: 12px;
+
+    transform:
+        translateZ(25px);
+
+    box-shadow:
+        inset 0 0 30px rgba(0,0,0,.25);
+}
+
+
+/* Store sign */
+
+.store-sign {
+    position: absolute;
+
+    left: 50%;
+    top: 25px;
+
+    transform:
+        translateX(-50%)
+        translateZ(20px);
+
+    white-space: nowrap;
+
+    padding: 12px 25px;
+
+    background:
+        linear-gradient(
+            135deg,
+            #facc15,
+            #f59e0b
+        );
+
+    color: #111827;
+
+    border-radius: 10px;
+
+    font-size: 20px;
+    font-weight: 900;
+
+    box-shadow:
+        0 8px 20px rgba(0,0,0,.3);
+}
+
+
+/* Door */
+
+.store-door {
+    position: absolute;
+
+    left: 45px;
+    bottom: 25px;
+
+    width: 100px;
+    height: 145px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    background:
+        linear-gradient(
+            135deg,
+            #0f172a,
+            #334155
+        );
+
+    border: 3px solid #14b8a6;
+
+    border-radius: 8px;
+
+    color: #5eead4;
+
+    font-weight: 800;
+
+    transform:
+        translateZ(30px);
+
+    box-shadow:
+        0 10px 25px rgba(0,0,0,.4);
+}
+
+
+/* Window */
+
+.store-window {
+    position: absolute;
+
+    right: 45px;
+    bottom: 35px;
+
+    width: 170px;
+    height: 110px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    background:
+        linear-gradient(
+            135deg,
+            rgba(56,189,248,.35),
+            rgba(14,116,144,.25)
+        );
+
+    border: 3px solid rgba(125,211,252,.8);
+
+    border-radius: 10px;
+
+    color: white;
+
+    font-size: 22px;
+    font-weight: 900;
+
+    transform:
+        translateZ(30px);
+
+    box-shadow:
+        0 10px 25px rgba(0,0,0,.3);
+
+    backdrop-filter: blur(5px);
+}
+
+
+/* Floating animation */
+
+@keyframes storeFloat {
+
+    0% {
+        transform:
+            translate(-50%, -50%)
+            perspective(900px)
+            rotateX(8deg)
+            rotateY(-12deg)
+            translateY(0);
+    }
+
+    50% {
+        transform:
+            translate(-50%, -50%)
+            perspective(900px)
+            rotateX(4deg)
+            rotateY(12deg)
+            translateY(-25px);
+    }
+
+    100% {
+        transform:
+            translate(-50%, -50%)
+            perspective(900px)
+            rotateX(8deg)
+            rotateY(-12deg)
+            translateY(0);
+    }
+}
+
+
+/* Make login card stay hidden initially */
+
+.login-card {
+    position: relative;
+
+    z-index: 20;
+
+    opacity: 0;
+
+    pointer-events: none;
+
+    transform:
+        translate(-50%, 40px)
+        scale(.7);
+
+    transition:
+        opacity .6s ease,
+        transform .6s ease;
+}
+
+
+/* Login appears after clicking store */
+
+.login-card.show-login {
+    opacity: 1;
+
+    pointer-events: auto;
+
+    transform:
+        translate(-50%, 0)
+        scale(1);
+}
+
+
+/* Mobile */
+
+@media (max-width: 600px) {
+
+    .store-3d {
+        width: 300px;
+        height: 230px;
+    }
+
+    .store-roof {
+        width: 350px;
+        font-size: 25px;
+    }
+
+    .store-sign {
+        font-size: 15px;
+    }
+}
+/* =====================================
+   FIX 3D LOGIN LAYOUT
+===================================== */
+
+.login-scene-page {
+    position: relative;
+    min-height: 100vh;
+    width: 100%;
+    overflow: hidden;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    background: transparent !important;
+}
+
+
+/* 3D store stays in the background */
+
+#bg3d {
+    z-index: 1;
+}
+
+
+/* Login form position */
+
+.login-scene-page .login-card {
+    position: fixed;
+
+    left: 50%;
+    top: 50%;
+
+    width: min(400px, 90vw);
+
+    z-index: 50;
+}
+
+
+/* Hidden before clicking */
+
+.login-scene-page .login-card:not(.show-login) {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+}
+
+
+/* Visible after clicking */
+
+.login-scene-page .login-card.show-login {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+
+    transform:
+        translate(-50%, -50%)
+        scale(1);
+}
+
+
+/* Make form inputs normal */
+
+.login-scene-page .login-card .form-control {
+    width: 100%;
+    height: 45px;
+
+    display: block;
+
+    background: rgba(255,255,255,.95) !important;
+    color: #111827;
+
+    border: 1px solid #d1d5db;
+}
+
+
+/* Login button */
+
+.login-scene-page .login-card .login-btn {
+    height: 45px;
+}
+
+
+/* Mobile */
+
+@media (max-width: 600px) {
+
+    .login-scene-page .login-card {
+        width: 90%;
+    }
+
+    .store-3d {
+        transform:
+            translate(-50%, -50%)
+            scale(.75);
+    }
+}

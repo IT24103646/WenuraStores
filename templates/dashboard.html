@@ -1,0 +1,94 @@
+{% extends 'base.html' %}
+{% block title %}WENURA STORES | Dashboard{% endblock %}
+{% block page_title %}Dashboard{% endblock %}
+{% block content %}
+<div class="container-fluid">
+    <div class="row g-3 mb-4">
+        <div class="col-md-3"><div class="stat-card"><span>Today's Sales</span><h3>Rs. {{ '%.2f'|format(metrics.today_sales) }}</h3></div></div>
+        <div class="col-md-3"><div class="stat-card"><span>Today's Bills</span><h3>{{ metrics.today_bills }}</h3></div></div>
+        <div class="col-md-3"><div class="stat-card"><span>Today's Profit</span><h3>Rs. {{ '%.2f'|format(metrics.today_profit) }}</h3></div></div>
+        <div class="col-md-3"><div class="stat-card"><span>Low Stock Products</span><h3>{{ metrics.low_stock }}</h3></div></div>
+    </div>
+    <div class="row g-3 mb-4">
+        <div class="col-md-6"><div class="stat-card"><span>Total Products</span><h3>{{ metrics.total_products }}</h3></div></div>
+        <div class="col-md-6"><div class="stat-card"><span>Registered Customers</span><h3>{{ metrics.registered_customers }}</h3></div></div>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-lg-8">
+            <div class="panel">
+                <h5>Monthly Sales Summary</h5>
+                <canvas id="salesChart"></canvas>
+            </div>
+        </div>
+        <div class="col-lg-4">
+            <div class="panel">
+                <h5>Low Stock Products</h5>
+                <ul class="list-group list-group-flush">
+                    {% for product in low_stock_products %}
+                    <li class="list-group-item d-flex justify-content-between">
+                        <span>{{ product.product_name }}</span>
+                        <span class="badge bg-warning text-dark">{{ product.current_stock }}</span>
+                    </li>
+                    {% endfor %}
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-4 mt-2">
+        <div class="col-lg-6">
+            <div class="panel">
+                <h5>Recent Sales</h5>
+                <table class="table table-sm">
+                    <thead><tr><th>Bill</th><th>Customer</th><th>Total</th></tr></thead>
+                    <tbody>
+                        {% for sale in recent_sales %}
+                        <tr><td>{{ sale.bill_number }}</td><td>{{ sale.customer_name or 'Walk-in' }}</td><td>Rs. {{ '%.2f'|format(sale.total) }}</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        <div class="col-lg-6">
+            <div class="panel">
+                <h5>Best Selling Products</h5>
+                <table class="table table-sm">
+                    <thead><tr><th>Product</th><th>Qty</th><th>Revenue</th></tr></thead>
+                    <tbody>
+                        {% for item in best_sellers %}
+                        <tr><td>{{ item.product_name }}</td><td>{{ item.total_qty }}</td><td>Rs. {{ '%.2f'|format(item.total_revenue) }}</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+const monthlyData = {{ monthly_sales|tojson }};
+const labels = monthlyData.slice().reverse().map(item => item.month);
+const values = monthlyData.slice().reverse().map(item => Number(item.total_sales || 0));
+new Chart(document.getElementById('salesChart'), {
+  type: 'line',
+  data: {
+    labels: labels,
+    datasets: [{
+      label: 'Monthly Sales',
+      data: values,
+      borderColor: '#198754',
+      backgroundColor: 'rgba(25,135,84,0.15)',
+      fill: true,
+      tension: 0.3
+    }]
+  },
+  options: {
+    responsive: true,
+    plugins: { legend: { display: false } },
+    scales: { y: { beginAtZero: true } }
+  }
+});
+</script>
+{% endblock %}
