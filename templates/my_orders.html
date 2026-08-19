@@ -1,0 +1,779 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>WENURA STORES | My Orders</title>
+
+<style>
+*{box-sizing:border-box}
+body{
+    margin:0;
+    font-family:Inter,Arial,sans-serif;
+    background:#fffaf7;
+    color:#241b18;
+}
+.navbar{
+    height:76px;
+    background:#fff;
+    border-bottom:1px solid #eadfda;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    padding:0 5%;
+}
+.brand{
+    color:#a62b1d;
+    font-size:25px;
+    font-weight:900;
+    letter-spacing:3px;
+}
+.navbar a{
+    text-decoration:none;
+    color:#241b18;
+    font-weight:800;
+}
+.page{
+    max-width:1050px;
+    margin:auto;
+    padding:45px 20px 70px;
+}
+.hero{margin-bottom:28px}
+.hero h1{margin:0;font-size:38px}
+.hero p{color:#756b67;margin:9px 0 0}
+.lookup{
+    background:#fff;
+    border:1px solid #eadfda;
+    border-radius:18px;
+    padding:22px;
+    box-shadow:0 10px 30px rgba(50,20,10,.06);
+    margin-bottom:25px;
+}
+.lookup-row{
+    display:grid;
+    grid-template-columns:1fr auto;
+    gap:12px;
+}
+input{
+    width:100%;
+    padding:14px 15px;
+    border:1px solid #dcd1cc;
+    border-radius:10px;
+    outline:none;
+    font-size:15px;
+}
+input:focus{border-color:#a62b1d}
+button{
+    border:0;
+    border-radius:10px;
+    padding:14px 20px;
+    background:#a62b1d;
+    color:#fff;
+    font-weight:900;
+    cursor:pointer;
+}
+button:hover{background:#7f2016}
+button:disabled{opacity:.6;cursor:not-allowed}
+.helper{color:#756b67;font-size:12px;margin-top:9px}
+.message{
+    padding:14px 16px;
+    border-radius:10px;
+    margin-bottom:18px;
+    display:none;
+}
+.message.error{display:block;background:#fff0ef;color:#b3261e}
+.orders{display:grid;gap:14px}
+.order-card{
+    background:#fff;
+    border:1px solid #eadfda;
+    border-radius:17px;
+    padding:21px;
+    display:grid;
+    grid-template-columns:1fr auto;
+    gap:20px;
+    align-items:center;
+}
+.order-number{color:#a62b1d;font-weight:950;font-size:17px}
+.order-date{color:#756b67;font-size:12px;margin-top:5px}
+.summary{
+    display:flex;
+    gap:18px;
+    flex-wrap:wrap;
+    margin-top:13px;
+    font-size:13px;
+}
+.summary span{color:#756b67}
+.status{
+    display:inline-flex;
+    margin-top:13px;
+    padding:7px 10px;
+    border-radius:999px;
+    background:#f7f2ef;
+    color:#7f2016;
+    font-size:11px;
+    font-weight:950;
+}
+.status.CONFIRMED{background:#edf4ff;color:#245c9c}
+.status.PREPARING{background:#fff1e8;color:#b65c16}
+.status.READY{background:#eaf8f0;color:#12693e}
+.status.COMPLETED{background:#e9f8ee;color:#166534}
+.status.CANCELLED{background:#fff0ef;color:#b3261e}
+.total{font-size:20px;font-weight:950;text-align:right}
+.view{
+    margin-top:10px;
+    display:inline-block;
+    text-decoration:none;
+    background:#a62b1d;
+    color:#fff;
+    padding:10px 14px;
+    border-radius:9px;
+    font-size:12px;
+    font-weight:900;
+}
+.empty{
+    text-align:center;
+    background:#fff;
+    border:1px dashed #d9cbc5;
+    border-radius:18px;
+    padding:50px 20px;
+    color:#756b67;
+}
+.empty-icon{font-size:45px;margin-bottom:10px}
+.loading{text-align:center;color:#756b67;padding:30px}
+
+/* TRACKING MODAL */
+.modal{
+    position:fixed;
+    inset:0;
+    background:rgba(30,20,16,.55);
+    display:none;
+    align-items:center;
+    justify-content:center;
+    padding:18px;
+    z-index:1000;
+}
+.modal.open{display:flex}
+.modal-card{
+    width:min(720px,100%);
+    max-height:90vh;
+    overflow:auto;
+    background:#fff;
+    border-radius:18px;
+    box-shadow:0 25px 80px rgba(0,0,0,.25);
+}
+.modal-head{
+    padding:20px;
+    border-bottom:1px solid #eee6e1;
+    display:flex;
+    justify-content:space-between;
+    gap:15px;
+}
+.modal-head h2{margin:4px 0 0;font-size:21px}
+.close{
+    background:#f3ece8;
+    color:#241b18;
+    padding:7px 13px;
+    font-size:20px;
+}
+.modal-body{padding:20px}
+.tracking{
+    display:grid;
+    grid-template-columns:repeat(5,1fr);
+    gap:7px;
+    margin:15px 0 25px;
+}
+.step{
+    text-align:center;
+    position:relative;
+}
+.dot{
+    width:34px;
+    height:34px;
+    margin:auto;
+    border-radius:50%;
+    background:#eee6e1;
+    color:#756b67;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-weight:900;
+    font-size:13px;
+}
+.step.active .dot,
+.step.done .dot{
+    background:#a62b1d;
+    color:#fff;
+}
+.step.current .dot{
+    box-shadow:0 0 0 5px rgba(166,43,29,.13);
+}
+.step-label{
+    margin-top:7px;
+    font-size:9px;
+    font-weight:900;
+    color:#756b67;
+}
+.step.active .step-label,
+.step.done .step-label{color:#a62b1d}
+.detail-grid{
+    display:grid;
+    grid-template-columns:repeat(3,1fr);
+    gap:10px;
+    margin-bottom:20px;
+}
+.detail{
+    background:#faf7f5;
+    border-radius:10px;
+    padding:12px;
+}
+.detail span{
+    display:block;
+    color:#8a7f7a;
+    font-size:9px;
+    font-weight:850;
+    text-transform:uppercase;
+}
+.detail strong{
+    display:block;
+    margin-top:5px;
+    font-size:12px;
+}
+.items{
+    width:100%;
+    border-collapse:collapse;
+}
+.items th,.items td{
+    padding:9px 7px;
+    border-bottom:1px solid #eee6e1;
+    font-size:11px;
+    text-align:left;
+}
+.items th{
+    color:#756b67;
+    font-size:9px;
+    text-transform:uppercase;
+}
+.grand-total{
+    text-align:right;
+    margin-top:15px;
+    font-size:19px;
+    font-weight:950;
+}
+.notes{
+    margin-top:15px;
+    padding:12px;
+    border-radius:10px;
+    background:#fffaf1;
+    color:#755f31;
+    font-size:11px;
+}
+.history{
+    margin-top:22px;
+}
+.history h3{
+    font-size:14px;
+    margin-bottom:10px;
+}
+.history-row{
+    display:flex;
+    justify-content:space-between;
+    gap:12px;
+    padding:9px 0;
+    border-bottom:1px solid #eee6e1;
+    font-size:11px;
+}
+@media(max-width:650px){
+    .lookup-row{grid-template-columns:1fr}
+    .order-card{grid-template-columns:1fr}
+    .total{text-align:left}
+    .tracking{grid-template-columns:1fr}
+    .step{display:grid;grid-template-columns:40px 1fr;align-items:center;text-align:left}
+    .dot{margin:0}
+    .detail-grid{grid-template-columns:1fr}
+}
+</style>
+</head>
+
+<body>
+
+<nav class="navbar">
+    <div class="brand">WENURA</div>
+    <a href="/market">← Back to Market</a>
+</nav>
+
+<main class="page">
+
+    <section class="hero">
+        <h1>My Orders</h1>
+        <p>View your WENURA STORES orders and track their progress.</p>
+    </section>
+
+    <section class="lookup">
+        <div class="lookup-row">
+            <input
+                id="phone"
+                type="tel"
+                placeholder="Enter the phone number used for your order"
+                autocomplete="tel"
+            >
+            <button id="loadBtn" type="button" onclick="loadOrders()">
+                View Orders
+            </button>
+        </div>
+        <div class="helper">
+            Use the same phone number you entered at checkout.
+            This page refreshes every 20 seconds while it is open.
+        </div>
+    </section>
+
+    <div id="message" class="message"></div>
+    <section id="orders" class="orders"></section>
+
+</main>
+
+<div id="trackingModal" class="modal" onclick="closeModal(event)">
+    <div class="modal-card" onclick="event.stopPropagation()">
+        <div class="modal-head">
+            <div>
+                <small>Order Tracking</small>
+                <h2 id="modalTitle">—</h2>
+            </div>
+            <button class="close" onclick="hideTracking()">×</button>
+        </div>
+        <div id="modalBody" class="modal-body"></div>
+    </div>
+</div>
+
+<script>
+const savedPhone = localStorage.getItem("wenura_customer_phone");
+
+if(savedPhone){
+    document.getElementById("phone").value = savedPhone;
+    loadOrders();
+}
+
+function escapeHtml(value){
+    return String(value ?? "")
+        .replaceAll("&","&amp;")
+        .replaceAll("<","&lt;")
+        .replaceAll(">","&gt;")
+        .replaceAll('"',"&quot;")
+        .replaceAll("'","&#039;");
+}
+
+function formatDate(value){
+    if(!value) return "Date unavailable";
+
+    const date = new Date(value);
+
+    if(Number.isNaN(date.getTime())){
+        return value;
+    }
+
+    return date.toLocaleString("en-LK",{
+        dateStyle:"medium",
+        timeStyle:"short"
+    });
+}
+
+function money(value){
+    return Number(value || 0).toLocaleString("en-LK",{
+        minimumFractionDigits:2,
+        maximumFractionDigits:2
+    });
+}
+
+function statusText(status){
+    return String(status || "PENDING")
+        .replaceAll("_"," ")
+        .toLowerCase()
+        .replace(/\b\w/g,char => char.toUpperCase());
+}
+
+function showMessage(text){
+    const message = document.getElementById("message");
+    message.textContent = text;
+    message.className = "message error";
+}
+
+function clearMessage(){
+    const message = document.getElementById("message");
+    message.textContent = "";
+    message.className = "message";
+}
+
+async function loadOrders(silent=false){
+
+    clearMessage();
+
+    const phone =
+        document.getElementById("phone").value.trim();
+
+    if(!phone){
+        if(!silent){
+            showMessage("Please enter your phone number.");
+        }
+        return;
+    }
+
+    localStorage.setItem("wenura_customer_phone",phone);
+
+    const container =
+        document.getElementById("orders");
+
+    const button =
+        document.getElementById("loadBtn");
+
+    if(!silent){
+        container.innerHTML =
+            '<div class="loading">Loading your orders...</div>';
+        button.disabled = true;
+        button.textContent = "Loading...";
+    }
+
+    try{
+
+        const response =
+            await fetch(
+                "/api/my-orders?phone=" +
+                encodeURIComponent(phone)
+            );
+
+        const data =
+            await response.json();
+
+        if(!response.ok || !data.ok){
+            throw new Error(
+                data.message || "Unable to load orders."
+            );
+        }
+
+        if(!data.orders || data.orders.length === 0){
+
+            container.innerHTML = `
+                <div class="empty">
+                    <div class="empty-icon">📦</div>
+                    <h3>No orders found</h3>
+                    <p>We could not find orders for this phone number.</p>
+                </div>
+            `;
+
+            return;
+        }
+
+        container.innerHTML =
+            data.orders.map(order => orderCard(order)).join("");
+
+    }catch(error){
+
+        if(!silent){
+            container.innerHTML = "";
+            showMessage(
+                error.message ||
+                "Unable to load orders."
+            );
+        }
+
+    }finally{
+
+        if(!silent){
+            button.disabled = false;
+            button.textContent = "View Orders";
+        }
+    }
+}
+
+function orderCard(order){
+
+    const status =
+        String(order.status || "PENDING").toUpperCase();
+
+    return `
+        <article class="order-card">
+
+            <div>
+
+                <div class="order-number">
+                    ${escapeHtml(order.order_number)}
+                </div>
+
+                <div class="order-date">
+                    ${escapeHtml(formatDate(order.created_at))}
+                </div>
+
+                <div class="summary">
+
+                    <div>
+                        <span>Items:</span>
+                        <strong>${Number(order.item_count || 0)}</strong>
+                    </div>
+
+                    <div>
+                        <span>Payment:</span>
+                        <strong>${escapeHtml(order.payment_method || "CASH")}</strong>
+                    </div>
+
+                    <div>
+                        <span>Pickup:</span>
+                        <strong>${escapeHtml(
+                            order.fulfillment_method || "STORE_PICKUP"
+                        )}</strong>
+                    </div>
+
+                </div>
+
+                <div class="status ${status}">
+                    ${escapeHtml(statusText(status))}
+                </div>
+
+            </div>
+
+            <div>
+
+                <div class="total">
+                    Rs. ${money(order.total)}
+                </div>
+
+                <button
+                    class="view"
+                    type="button"
+                    onclick="openTracking(
+                        '${escapeHtml(order.order_id)}',
+                        '${escapeHtml(order.order_number)}'
+                    )"
+                >
+                    Track Order
+                </button>
+
+            </div>
+
+        </article>
+    `;
+}
+
+async function openTracking(orderId, orderNumber){
+
+    const phone =
+        document.getElementById("phone").value.trim();
+
+    if(!phone) return;
+
+    document.getElementById("modalTitle").textContent =
+        orderNumber;
+
+    document.getElementById("modalBody").innerHTML =
+        '<div class="loading">Loading order details...</div>';
+
+    document.getElementById("trackingModal")
+        .classList.add("open");
+
+    try{
+
+        const response =
+            await fetch(
+                "/api/my-orders/" +
+                encodeURIComponent(orderId) +
+                "?phone=" +
+                encodeURIComponent(phone)
+            );
+
+        const data =
+            await response.json();
+
+        if(!response.ok || !data.ok){
+            throw new Error(
+                data.message || "Unable to load order."
+            );
+        }
+
+        renderTracking(data.order);
+
+    }catch(error){
+
+        document.getElementById("modalBody").innerHTML = `
+            <div class="empty">
+                <div class="empty-icon">⚠️</div>
+                <h3>Unable to load order</h3>
+                <p>${escapeHtml(error.message)}</p>
+            </div>
+        `;
+    }
+}
+
+function renderTracking(order){
+
+    const current =
+        String(order.status || "PENDING").toUpperCase();
+
+    const steps = [
+        "PENDING",
+        "CONFIRMED",
+        "PREPARING",
+        "READY",
+        "COMPLETED"
+    ];
+
+    const currentIndex =
+        steps.indexOf(current);
+
+    const isCancelled =
+        current === "CANCELLED";
+
+    const trackingHtml = isCancelled
+        ? `
+            <div class="empty">
+                <div class="empty-icon">❌</div>
+                <h3>Order Cancelled</h3>
+                <p>This order has been cancelled.</p>
+            </div>
+        `
+        : `
+            <div class="tracking">
+                ${steps.map((step,index) => {
+
+                    let state = "";
+
+                    if(index < currentIndex){
+                        state = "done";
+                    }
+
+                    if(index === currentIndex){
+                        state = "active current";
+                    }
+
+                    return `
+                        <div class="step ${state}">
+                            <div class="dot">
+                                ${index < currentIndex ? "✓" : index + 1}
+                            </div>
+                            <div class="step-label">
+                                ${escapeHtml(statusText(step))}
+                            </div>
+                        </div>
+                    `;
+                }).join("")}
+            </div>
+        `;
+
+    const items =
+        order.items || [];
+
+    const itemRows =
+        items.map(item => `
+            <tr>
+                <td>${escapeHtml(item.product_name || "Product")}</td>
+                <td>${Number(item.quantity || 0)}</td>
+                <td>Rs. ${money(item.unit_price)}</td>
+                <td>Rs. ${money(item.line_total)}</td>
+            </tr>
+        `).join("");
+
+    const history =
+        order.status_history || [];
+
+    const historyHtml =
+        history.length
+        ? `
+            <div class="history">
+                <h3>Status History</h3>
+                ${history.slice().reverse().map(item => `
+                    <div class="history-row">
+                        <strong>
+                            ${escapeHtml(statusText(item.status))}
+                        </strong>
+                        <span>
+                            ${escapeHtml(formatDate(item.changed_at))}
+                        </span>
+                    </div>
+                `).join("")}
+            </div>
+        `
+        : "";
+
+    document.getElementById("modalBody").innerHTML = `
+
+        ${trackingHtml}
+
+        <div class="detail-grid">
+
+            <div class="detail">
+                <span>Customer</span>
+                <strong>${escapeHtml(order.customer_name || "-")}</strong>
+            </div>
+
+            <div class="detail">
+                <span>Phone</span>
+                <strong>${escapeHtml(order.customer_phone || "-")}</strong>
+            </div>
+
+            <div class="detail">
+                <span>Order Date</span>
+                <strong>${escapeHtml(formatDate(order.created_at))}</strong>
+            </div>
+
+        </div>
+
+        <table class="items">
+            <thead>
+                <tr>
+                    <th>Product</th>
+                    <th>Qty</th>
+                    <th>Unit Price</th>
+                    <th>Total</th>
+                </tr>
+            </thead>
+            <tbody>
+                ${itemRows || `
+                    <tr>
+                        <td colspan="4">No items found.</td>
+                    </tr>
+                `}
+            </tbody>
+        </table>
+
+        <div class="grand-total">
+            Total: Rs. ${money(order.total)}
+        </div>
+
+        ${
+            order.notes
+            ? `
+                <div class="notes">
+                    <strong>Notes:</strong>
+                    ${escapeHtml(order.notes)}
+                </div>
+            `
+            : ""
+        }
+
+        ${historyHtml}
+    `;
+}
+
+function hideTracking(){
+    document.getElementById("trackingModal")
+        .classList.remove("open");
+}
+
+function closeModal(event){
+    if(event.target.id === "trackingModal"){
+        hideTracking();
+    }
+}
+
+document
+    .getElementById("phone")
+    .addEventListener("keydown",event => {
+        if(event.key === "Enter"){
+            loadOrders();
+        }
+    });
+
+/* Refresh customer order status every 20 seconds. */
+setInterval(() => {
+    loadOrders(true);
+},20000);
+</script>
+
+</body>
+</html>

@@ -1,0 +1,23 @@
+{% extends 'public_base.html' %}
+{% block title %}Contact | WENURA STORES{% endblock %}
+{% block content %}
+<span class="eyebrow">Come say hello</span>
+<h1>Contact WENURA STORES.</h1>
+<p class="lead">Questions about products or store services? Send a message and our team can follow up through the contact details you provide.</p>
+{% if success %}<div class="public-alert">{{ success }}</div>{% endif %}
+{% if error %}<div class="public-alert error">{{ error }}</div>{% endif %}
+<div class="public-grid">
+    <article class="public-card"><h3>Visit</h3><p>{{ config.ADDRESS }}</p></article>
+    <article class="public-card"><h3>Call</h3><p>{{ config.PHONE }}</p></article>
+    <article class="public-card"><h3>Opening hours</h3><p>Opening hours are not configured yet. Please call before visiting.</p></article>
+</div>
+<h2 style="margin-top: 48px;">Send a message</h2>
+<form class="public-form" method="post">
+    <input name="name" placeholder="Your name" required value="{{ form.name if form else '' }}">
+    <input name="email" type="email" placeholder="Email address" required value="{{ form.email if form else '' }}">
+    <input name="phone" placeholder="Phone number" required value="{{ form.phone if form else '' }}">
+    <textarea name="message" placeholder="How can we help?" required>{{ form.message if form else '' }}</textarea>
+    <button class="public-button" type="submit">Send message</button>
+</form>
+<p style="font-family: Arial, sans-serif; font-size: .9rem;">This form provides a local confirmation only; email delivery is not enabled.</p>
+{% endblock %}

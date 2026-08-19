@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>WENURA STORES | {{ product.product_name }}</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--primary:#a62b1d;--primary-dark:#7f2016;--cream:#fffaf7;--soft:#f7f2ef;--text:#241b18;--muted:#756b67;--border:#eadfda;--green:#17834b;--red:#d63b31}
+body{font-family:Inter,Arial,sans-serif;background:var(--cream);color:var(--text);min-height:100vh}
+.navbar{height:76px;background:#fff;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;padding:0 5%;position:sticky;top:0;z-index:100}
+.brand{font-size:25px;font-weight:900;letter-spacing:3px;color:var(--primary)}
+.nav{display:flex;gap:10px;align-items:center}
+.nav a{text-decoration:none;color:var(--text);font-weight:750;padding:10px 14px;border-radius:10px}
+.nav a:hover{background:var(--soft);color:var(--primary)}
+.cart{border:0;background:var(--primary);color:#fff;padding:11px 17px;border-radius:24px;font-weight:850;cursor:pointer}
+.page{max-width:1100px;margin:auto;padding:45px 22px 70px}
+.breadcrumb{font-size:13px;color:var(--muted);margin-bottom:22px}.breadcrumb a{color:var(--primary);text-decoration:none}
+.product{background:#fff;border:1px solid var(--border);border-radius:24px;overflow:hidden;display:grid;grid-template-columns:1fr 1fr;box-shadow:0 15px 45px rgba(50,20,10,.08)}
+.visual{min-height:500px;background:linear-gradient(135deg,#faf4f0,#f1e4de);display:flex;align-items:center;justify-content:center;position:relative;padding:28px}
+.visual img{width:100%;height:100%;max-height:500px;object-fit:contain;border-radius:16px}
+.visual .fallback{font-size:120px;opacity:.7}
+.badge{position:absolute;top:22px;left:22px;z-index:2;background:#fff0ed;color:var(--primary);padding:8px 12px;border-radius:9px;font-size:12px;font-weight:900}
+.details{padding:45px}
+.category{color:var(--primary);font-size:12px;text-transform:uppercase;font-weight:900;letter-spacing:.8px}
+h1{font-size:40px;line-height:1.1;margin:10px 0}.unit{color:var(--muted);margin-bottom:22px}
+.rating{display:flex;gap:4px;margin-bottom:16px;font-size:15px;color:#d49b19}
+.price{font-size:31px;font-weight:900}.old{color:#aaa;text-decoration:line-through;font-size:15px;margin-left:8px}
+.stock{margin:22px 0;padding:12px 14px;border-radius:10px;background:#eaf8f0;color:var(--green);font-weight:800}.stock.out{background:#fff0ef;color:var(--red)}
+.label{font-size:12px;font-weight:900;margin-bottom:8px;display:block}
+.quantity{display:flex;align-items:center;gap:12px;margin-bottom:18px}.quantity button{width:38px;height:38px;border:0;border-radius:9px;background:var(--soft);font-size:20px;cursor:pointer}.quantity strong{min-width:30px;text-align:center}
+.add{width:100%;border:0;background:var(--primary);color:#fff;padding:15px;border-radius:11px;font-size:15px;font-weight:900;cursor:pointer}.add:hover{background:var(--primary-dark)}.add:disabled{background:#ddd;color:#999;cursor:not-allowed}
+.notice{margin-top:15px;background:#f8f5f3;border-radius:11px;padding:13px;font-size:13px;color:var(--muted);line-height:1.5}
+.meta{border-top:1px solid var(--border);margin-top:25px;padding-top:20px;display:grid;gap:11px}.meta div{display:flex;justify-content:space-between;font-size:13px}.meta span{color:var(--muted)}
+@media(max-width:750px){.product{grid-template-columns:1fr}.visual{min-height:330px}.details{padding:28px}h1{font-size:32px}}
+</style>
+</head>
+<body>
+<nav class="navbar">
+<div class="brand">WENURA</div>
+<div class="nav">
+<a href="/market">Market</a>
+<button class="cart" onclick="goCart()">🛒 Cart <span id="cartCount">0</span></button>
+</div>
+</nav>
+
+<main class="page">
+<div class="breadcrumb"><a href="/market">Market</a> / Product Details</div>
+
+<section class="product">
+<div class="visual">
+{% if product.product_discount and product.product_discount > 0 %}
+<div class="badge">{{ product.product_discount }}% OFF</div>
+{% endif %}
+
+{% if product.image_url %}
+<img
+    src="{{ url_for('static', filename=product.image_url) }}"
+    alt="{{ product.product_name }}">
+{% else %}
+<div class="fallback">🛒</div>
+{% endif %}
+</div>
+
+<div class="details">
+<div class="category">{{ product.category_name or "General" }}</div>
+<h1>{{ product.product_name }}</h1>
+<div class="unit">Sold per {{ product.unit }}</div>
+
+<div class="rating" aria-label="Product rating">
+    ★★★★★ <span style="color:var(--muted);font-size:12px">(Store product)</span>
+</div>
+
+<div class="price">
+Rs. {{ "%.2f"|format(product.selling_price|float) }}
+{% if product.product_discount and product.product_discount > 0 %}
+<span class="old">Discount applied</span>
+{% endif %}
+</div>
+
+{% if product.current_stock|int > 0 %}
+<div class="stock">✓ In stock — {{ product.current_stock }} available</div>
+{% else %}
+<div class="stock out">✕ Currently out of stock</div>
+{% endif %}
+
+{% if product.current_stock|int > 0 %}
+<label class="label">Quantity</label>
+<div class="quantity">
+<button type="button" onclick="changeQty(-1)">−</button>
+<strong id="qty">1</strong>
+<button type="button" onclick="changeQty(1)">+</button>
+</div>
+
+<button class="add" onclick="addProduct()" id="addButton">
+Add to Cart
+</button>
+{% else %}
+<button class="add" disabled>Out of Stock</button>
+{% endif %}
+
+<div class="notice">
+📦 <strong>Store pickup</strong><br>
+Reserve this item online and collect it from WENURA STORES.<br><br>
+💵 <strong>Cash payment</strong><br>
+Payment is made in cash when you collect your order.
+</div>
+
+<div class="meta">
+<div><span>Category</span><strong>{{ product.category_name or "General" }}</strong></div>
+<div><span>Unit</span><strong>{{ product.unit }}</strong></div>
+<div><span>Barcode</span><strong>{{ product.barcode }}</strong></div>
+<div><span>Available stock</span><strong>{{ product.current_stock }}</strong></div>
+</div>
+</div>
+</section>
+</main>
+
+<script>
+const product = {
+    product_id: {{ product.product_id|tojson }},
+    product_name: {{ product.product_name|tojson }},
+    selling_price: {{ product.selling_price|tojson }},
+    stock: {{ product.current_stock|tojson }}
+};
+
+let qty = 1;
+
+function changeQty(change){
+    const next = qty + change;
+    if(next < 1) return;
+    if(next > Number(product.stock)){
+        alert("You cannot add more than the available stock.");
+        return;
+    }
+    qty = next;
+    document.getElementById("qty").textContent = qty;
+}
+
+function loadCart(){
+    try{
+        return JSON.parse(
+            localStorage.getItem("wenura_cart") || "[]"
+        );
+    }catch(e){
+        return [];
+    }
+}
+
+function saveCart(cart){
+    localStorage.setItem(
+        "wenura_cart",
+        JSON.stringify(cart)
+    );
+}
+
+function addProduct(){
+    let cart = loadCart();
+
+    const existing = cart.find(
+        item => String(item.product_id) === String(product.product_id)
+    );
+
+    if(existing){
+        if(Number(existing.quantity) + qty > Number(product.stock)){
+            alert("You cannot add more than the available stock.");
+            return;
+        }
+        existing.quantity = Number(existing.quantity) + qty;
+    }else{
+        cart.push({
+            product_id: product.product_id,
+            product_name: product.product_name,
+            selling_price: Number(product.selling_price),
+            stock: Number(product.stock),
+            quantity: qty
+        });
+    }
+
+    saveCart(cart);
+    updateCount();
+
+    const button = document.getElementById("addButton");
+    button.textContent = "✓ Added to Cart";
+    setTimeout(() => {
+        button.textContent = "Add to Cart";
+    }, 1200);
+}
+
+function updateCount(){
+    const cart = loadCart();
+    const count = cart.reduce(
+        (sum,item) => sum + Number(item.quantity || 0),
+        0
+    );
+    document.getElementById("cartCount").textContent = count;
+}
+
+function goCart(){
+    window.location.href = "/market";
+}
+
+updateCount();
+</script>
+</body>
+</html>

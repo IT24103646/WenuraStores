@@ -1,49 +1,45 @@
-{% extends 'base.html' %}
-{% block title %}WENURA STORES | Inventory{% endblock %}
-{% block page_title %}Inventory{% endblock %}
-{% block content %}
-<div class="container-fluid">
-  <div class="panel">
-    <div class="row g-3 mb-3">
-      <div class="col-md-8"><input id="stockSearch" class="form-control" placeholder="Search stock items..."></div>
-      <div class="col-md-4 text-end"><button class="btn btn-primary" id="adjustStockBtn">Adjust Stock</button></div>
-    </div>
-    <div class="table-responsive">
-      <table class="table table-striped">
-        <thead><tr><th>Product</th><th>Stock</th><th>Min Stock</th><th>Status</th></tr></thead>
-        <tbody id="inventoryTableBody"></tbody>
-      </table>
-    </div>
-  </div>
-</div>
-{% endblock %}
-{% block scripts %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>WENURA STORES | Inventory</title>
+<style>
+*{box-sizing:border-box}:root{--p:#a62b1d;--pd:#7f2016;--bg:#fffaf7;--soft:#f7f2ef;--text:#241b18;--muted:#756b67;--border:#eadfda;--green:#16834b;--orange:#c26b12;--red:#c52e25}body{margin:0;background:var(--bg);color:var(--text);font-family:Inter,Arial,sans-serif}.nav{min-height:76px;background:#fff;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;padding:0 4%;gap:15px}.brand{font-size:24px;font-weight:950;letter-spacing:3px;color:var(--p)}.links{display:flex;gap:8px;flex-wrap:wrap}.links a{color:var(--text);text-decoration:none;font-size:13px;font-weight:800;padding:9px 12px;border-radius:9px}.links a:hover{background:var(--soft);color:var(--p)}.page{max-width:1280px;margin:auto;padding:34px 20px 70px}.head{display:flex;justify-content:space-between;align-items:flex-start;gap:20px;margin-bottom:24px}.head h1{margin:0;font-size:34px}.head p{margin:7px 0 0;color:var(--muted);font-size:13px}.refresh{background:var(--p);color:#fff;border:0;padding:11px 16px;border-radius:10px;font-weight:900;cursor:pointer}.stats{display:grid;grid-template-columns:repeat(6,1fr);gap:12px;margin-bottom:20px}.stat{background:#fff;border:1px solid var(--border);border-radius:14px;padding:16px}.stat span{font-size:10px;color:var(--muted);font-weight:850}.stat strong{display:block;font-size:23px;margin-top:5px}.stat.out strong{color:var(--red)}.stat.low strong{color:var(--orange)}.stat.good strong{color:var(--green)}.toolbar{display:grid;grid-template-columns:1fr 180px;gap:10px;background:#fff;border:1px solid var(--border);border-radius:14px;padding:14px;margin-bottom:16px}.toolbar input,.toolbar select{width:100%;padding:12px;border:1px solid #dcd1cc;border-radius:9px;background:#fff;outline:none}.toolbar input:focus,.toolbar select:focus{border-color:var(--p)}.table-wrap{background:#fff;border:1px solid var(--border);border-radius:15px;overflow:auto}.table{width:100%;border-collapse:collapse;min-width:850px}.table th{background:#fbf6f3;text-align:left;padding:14px;font-size:10px;color:var(--muted);letter-spacing:.5px}.table td{padding:14px;border-top:1px solid #f0e7e2;font-size:12px}.product{font-weight:900}.sub{font-size:10px;color:var(--muted);margin-top:3px}.badge{display:inline-flex;padding:7px 10px;border-radius:999px;font-size:10px;font-weight:950}.healthy{background:#eaf8f0;color:#12693e}.low{background:#fff5e6;color:#a85b0b}.out{background:#fff0ef;color:#b3261e}.progress{height:7px;background:#eee5e1;border-radius:99px;overflow:hidden;min-width:100px}.bar{height:100%;border-radius:99px}.adjust{border:0;background:var(--soft);color:var(--text);padding:8px 10px;border-radius:8px;font-size:11px;font-weight:900;cursor:pointer}.adjust:hover{background:#eee3de}.section{margin-top:25px}.section-title{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}.section-title h2{font-size:18px;margin:0}.movements{background:#fff;border:1px solid var(--border);border-radius:15px;overflow:auto}.movements table{width:100%;border-collapse:collapse;min-width:750px}.movements th,.movements td{padding:12px 14px;text-align:left;border-bottom:1px solid #f0e7e2;font-size:11px}.movement-in{color:var(--green);font-weight:950}.movement-out{color:var(--red);font-weight:950}.empty{text-align:center;padding:45px;color:var(--muted)}.error{display:block;background:#fff0ef;color:#b3261e;padding:12px;border-radius:9px;margin-bottom:14px}.modal-bg{display:none;position:fixed;inset:0;background:#0008;z-index:50;padding:20px;overflow:auto}.modal{max-width:470px;margin:50px auto;background:#fff;border-radius:18px;padding:22px}.modal h2{margin:0 0 6px}.modal p{font-size:12px;color:var(--muted)}.modal label{display:block;font-size:11px;font-weight:850;margin:15px 0 6px}.modal input{width:100%;padding:11px;border:1px solid #dcd1cc;border-radius:9px}.modal-actions{display:flex;gap:8px;margin-top:18px}.modal-actions button{flex:1;padding:11px;border:0;border-radius:9px;font-weight:900;cursor:pointer}.save{background:var(--p);color:#fff}.cancel{background:var(--soft)}@media(max-width:1050px){.stats{grid-template-columns:repeat(3,1fr)}}@media(max-width:650px){.stats{grid-template-columns:1fr 1fr}.toolbar{grid-template-columns:1fr}.head{flex-direction:column}}
+</style>
+</head>
+<body>
+<nav class="nav"><div class="brand">WENURA</div><div class="links"><a href="/dashboard">Dashboard</a><a href="/products">Products</a><a href="/purchases">Purchases</a><a href="/sales">Sales</a><a href="/reports">Reports</a><a href="/logout">Logout</a></div></nav>
+<main class="page">
+<section class="head"><div><h1>Inventory Intelligence</h1><p>Real-time stock health, stock value and movement monitoring.</p></div><button class="refresh" onclick="loadAll()">↻ Refresh</button></section>
+<div id="error"></div>
+<section class="stats">
+<div class="stat"><span>TOTAL PRODUCTS</span><strong id="totalProducts">0</strong></div>
+<div class="stat out"><span>OUT OF STOCK</span><strong id="outStock">0</strong></div>
+<div class="stat low"><span>LOW STOCK</span><strong id="lowStock">0</strong></div>
+<div class="stat good"><span>HEALTHY</span><strong id="healthy">0</strong></div>
+<div class="stat"><span>TOTAL UNITS</span><strong id="units">0</strong></div>
+<div class="stat"><span>STOCK VALUE</span><strong id="value">Rs. 0.00</strong></div>
+</section>
+<section class="toolbar"><input id="search" placeholder="Search product or barcode..." oninput="renderProducts()"><select id="filter" onchange="renderProducts()"><option value="ALL">All stock</option><option value="OUT_OF_STOCK">Out of stock</option><option value="LOW_STOCK">Low stock</option><option value="HEALTHY">Healthy</option></select></section>
+<div class="table-wrap"><table class="table"><thead><tr><th>PRODUCT</th><th>BARCODE</th><th>STOCK</th><th>MINIMUM</th><th>HEALTH</th><th>STOCK VALUE</th><th>ACTION</th></tr></thead><tbody id="productsBody"></tbody></table></div>
+<section class="section"><div class="section-title"><h2>Recent Stock Movements</h2><span style="font-size:11px;color:#756b67">Latest 100 movements</span></div><div class="movements"><table><thead><tr><th>DATE</th><th>PRODUCT</th><th>TYPE</th><th>QTY</th><th>NOTES</th></tr></thead><tbody id="movementsBody"></tbody></table></div></section>
+</main>
+<div id="modalBg" class="modal-bg"><div class="modal"><h2>Adjust Stock</h2><p id="modalProduct">Product</p><input type="hidden" id="productId"><label>Quantity</label><input id="quantity" type="number" step="1" placeholder="Use + to add, - to reduce"><label>Reason</label><input id="reason" placeholder="e.g. New purchase, damaged stock"><div class="modal-actions"><button class="cancel" onclick="closeModal()">Cancel</button><button class="save" onclick="saveAdjustment()">Save Adjustment</button></div></div></div>
 <script>
-async function loadInventory(query='') {
-  const response = await fetch(`/api/products?q=${encodeURIComponent(query)}`);
-  const data = await response.json();
-  const tbody = document.getElementById('inventoryTableBody');
-  tbody.innerHTML = data.map(product => {
-    const status = Number(product.current_stock) <= Number(product.minimum_stock_level) ? '<span class="badge bg-warning text-dark">LOW STOCK</span>' : '<span class="badge bg-success">OK</span>';
-    return `<tr><td>${product.product_name}</td><td>${product.current_stock}</td><td>${product.minimum_stock_level}</td><td>${status}</td></tr>`;
-  }).join('');
-}
-
-document.getElementById('stockSearch').addEventListener('input', (e) => loadInventory(e.target.value));
-document.getElementById('adjustStockBtn').addEventListener('click', async () => {
-  const productId = prompt('Enter Product ID');
-  const quantity = prompt('Enter quantity adjustment (positive or negative)');
-  const reason = prompt('Reason for adjustment');
-  if (!productId || !quantity || !reason) return alert('All values are required.');
-  const response = await fetch('/api/stock-adjustment', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ product_id: productId, quantity, reason })
-  });
-  const result = await response.json();
-  alert(result.message || 'Adjusted.');
-  loadInventory();
-});
-loadInventory();
+let products=[];
+function esc(v){return String(v??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'",'&#039;')}
+function money(v){return Number(v||0).toLocaleString('en-LK',{minimumFractionDigits:2,maximumFractionDigits:2})}
+function date(v){return v?new Date(v).toLocaleString('en-LK',{dateStyle:'medium',timeStyle:'short'}):'—'}
+function showError(t){document.getElementById('error').innerHTML='<div class="error">'+esc(t)+'</div>'}
+function clearError(){document.getElementById('error').innerHTML=''}
+async function loadAll(){clearError();try{let [a,m]=await Promise.all([fetch('/api/inventory/overview'),fetch('/api/inventory/movements')]);let ad=await a.json(),md=await m.json();if(!a.ok||!ad.ok)throw Error(ad.message||'Unable to load inventory.');if(!m.ok||!md.ok)throw Error(md.message||'Unable to load movements.');products=ad.products||[];document.getElementById('totalProducts').textContent=ad.summary.total_products;document.getElementById('outStock').textContent=ad.summary.out_of_stock;document.getElementById('lowStock').textContent=ad.summary.low_stock;document.getElementById('healthy').textContent=ad.summary.healthy_stock;document.getElementById('units').textContent=ad.summary.total_units;document.getElementById('value').textContent='Rs. '+money(ad.summary.stock_value);renderProducts();renderMovements(md.movements||[])}catch(e){showError(e.message)}}
+function renderProducts(){let q=document.getElementById('search').value.toLowerCase().trim(),f=document.getElementById('filter').value;let rows=products.filter(p=>(!q||(p.product_name+' '+p.barcode).toLowerCase().includes(q))&&(f==='ALL'||p.status===f));let body=document.getElementById('productsBody');if(!rows.length){body.innerHTML='<tr><td colspan="7"><div class="empty">No products match your filter.</div></td></tr>';return}body.innerHTML=rows.map(p=>{let pct=p.minimum_stock_level>0?Math.min(100,Math.round(p.current_stock/p.minimum_stock_level*100)):100;let cls=p.status==='OUT_OF_STOCK'?'out':p.status==='LOW_STOCK'?'low':'healthy';return `<tr><td><div class="product">${esc(p.product_name)}</div><div class="sub">${esc(p.unit)}</div></td><td>${esc(p.barcode||'—')}</td><td><strong>${p.current_stock}</strong> ${esc(p.unit)}<div class="progress"><div class="bar ${cls}" style="width:${Math.max(3,pct)}%"></div></div></td><td>${p.minimum_stock_level}</td><td><span class="badge ${cls}">${esc(p.status.replaceAll('_',' '))}</span></td><td>Rs. ${money(p.stock_value)}</td><td><button class="adjust" onclick='openAdjust(${JSON.stringify(p.product_id)},${JSON.stringify(p.product_name)},${p.current_stock})'>Adjust</button></td></tr>`}).join('')}
+function renderMovements(rows){let body=document.getElementById('movementsBody');if(!rows.length){body.innerHTML='<tr><td colspan="5"><div class="empty">No stock movements yet.</div></td></tr>';return}body.innerHTML=rows.map(r=>`<tr><td>${esc(date(r.created_at))}</td><td><strong>${esc(r.product_name)}</strong></td><td>${esc(r.movement_type.replaceAll('_',' '))}</td><td class="${r.quantity>=0?'movement-in':'movement-out'}">${r.quantity>0?'+':''}${r.quantity}</td><td>${esc(r.notes||'—')}</td></tr>`).join('')}
+function openAdjust(id,name,stock){document.getElementById('productId').value=id;document.getElementById('modalProduct').textContent=name+' · Current stock: '+stock;document.getElementById('quantity').value='';document.getElementById('reason').value='';document.getElementById('modalBg').style.display='block'}
+function closeModal(){document.getElementById('modalBg').style.display='none'}
+async function saveAdjustment(){let quantity=parseInt(document.getElementById('quantity').value,10),reason=document.getElementById('reason').value.trim(),id=document.getElementById('productId').value;if(!Number.isInteger(quantity)||quantity===0){alert('Enter a non-zero whole number. Use positive to add and negative to reduce.');return}if(!reason){alert('Please enter a reason.');return}try{let r=await fetch('/api/stock-adjustment',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({product_id:id,quantity,reason})}),d=await r.json();if(!r.ok||!d.ok)throw Error(d.message||'Unable to adjust stock.');closeModal();await loadAll();}catch(e){alert(e.message)}}
+document.getElementById('modalBg').addEventListener('click',e=>{if(e.target.id==='modalBg')closeModal()});loadAll();
 </script>
-{% endblock %}
+</body>
+</html>

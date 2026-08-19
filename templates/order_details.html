@@ -1,0 +1,770 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>WENURA STORES | Order Details</title>
+
+<style>
+*{box-sizing:border-box}
+body{
+    margin:0;
+    font-family:Inter,Arial,sans-serif;
+    background:#fffaf7;
+    color:#241b18;
+}
+.navbar{
+    height:76px;
+    background:#fff;
+    border-bottom:1px solid #eadfda;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    padding:0 5%;
+}
+.brand{
+    color:#a62b1d;
+    font-size:25px;
+    font-weight:900;
+    letter-spacing:3px;
+}
+.navbar a{
+    color:#241b18;
+    text-decoration:none;
+    font-weight:800;
+}
+.page{
+    max-width:1050px;
+    margin:auto;
+    padding:40px 20px 70px;
+}
+.back{
+    display:inline-block;
+    color:#a62b1d;
+    text-decoration:none;
+    font-size:13px;
+    font-weight:850;
+    margin-bottom:20px;
+}
+.header{
+    display:flex;
+    justify-content:space-between;
+    gap:20px;
+    align-items:flex-start;
+    margin-bottom:25px;
+}
+h1{
+    margin:0;
+    font-size:34px;
+}
+.muted{
+    color:#756b67;
+    font-size:13px;
+    margin-top:7px;
+}
+.status{
+    padding:10px 14px;
+    border-radius:999px;
+    background:#f7f2ef;
+    color:#7f2016;
+    font-size:12px;
+    font-weight:950;
+    white-space:nowrap;
+}
+.grid{
+    display:grid;
+    grid-template-columns:1.5fr .8fr;
+    gap:20px;
+}
+.card{
+    background:#fff;
+    border:1px solid #eadfda;
+    border-radius:18px;
+    padding:22px;
+    box-shadow:0 8px 25px rgba(50,20,10,.05);
+}
+.card h2{
+    margin:0 0 18px;
+    font-size:18px;
+}
+.item{
+    display:grid;
+    grid-template-columns:70px 1fr auto;
+    gap:15px;
+    align-items:center;
+    padding:15px 0;
+    border-bottom:1px solid #f0e7e2;
+}
+.item:last-child{
+    border-bottom:0;
+}
+.item-img{
+    width:70px;
+    height:70px;
+    border-radius:12px;
+    background:#f7f2ef;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    overflow:hidden;
+    font-size:27px;
+}
+.item-img img{
+    width:100%;
+    height:100%;
+    object-fit:cover;
+}
+.item-name{
+    font-weight:850;
+}
+.item-meta{
+    color:#756b67;
+    font-size:12px;
+    margin-top:5px;
+}
+.item-price{
+    text-align:right;
+    font-weight:900;
+}
+.total-row{
+    display:flex;
+    justify-content:space-between;
+    padding:9px 0;
+    font-size:14px;
+}
+.total-row.final{
+    border-top:1px solid #eadfda;
+    margin-top:8px;
+    padding-top:16px;
+    font-size:20px;
+    font-weight:950;
+}
+.info{
+    display:grid;
+    gap:12px;
+}
+.info-row{
+    display:flex;
+    justify-content:space-between;
+    gap:15px;
+    font-size:13px;
+}
+.info-row span{
+    color:#756b67;
+}
+.timeline{
+    display:grid;
+    gap:0;
+}
+.step{
+    position:relative;
+    display:grid;
+    grid-template-columns:30px 1fr;
+    gap:12px;
+    min-height:58px;
+}
+.dot{
+    width:16px;
+    height:16px;
+    margin-top:3px;
+    border-radius:50%;
+    background:#ddd2cd;
+    position:relative;
+    z-index:2;
+}
+.step:not(:last-child) .dot:after{
+    content:"";
+    position:absolute;
+    top:16px;
+    left:7px;
+    width:2px;
+    height:48px;
+    background:#ddd2cd;
+}
+.step.done .dot,
+.step.current .dot{
+    background:#a62b1d;
+}
+.step.done:not(:last-child) .dot:after,
+.step.current:not(:last-child) .dot:after{
+    background:#a62b1d;
+}
+.step strong{
+    font-size:13px;
+}
+.step small{
+    display:block;
+    color:#756b67;
+    margin-top:3px;
+}
+.error{
+    max-width:550px;
+    margin:70px auto;
+    text-align:center;
+    background:#fff;
+    border:1px solid #eadfda;
+    border-radius:18px;
+    padding:45px 25px;
+}
+.error h2{margin-top:0}
+.error a{
+    display:inline-block;
+    margin-top:15px;
+    padding:12px 16px;
+    background:#a62b1d;
+    color:#fff;
+    text-decoration:none;
+    border-radius:9px;
+    font-weight:900;
+}
+@media(max-width:780px){
+    .grid{grid-template-columns:1fr}
+    .header{flex-direction:column}
+}
+@media(max-width:520px){
+    .item{
+        grid-template-columns:55px 1fr;
+    }
+    .item-price{
+        grid-column:2;
+        text-align:left;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<nav class="navbar">
+    <div class="brand">WENURA</div>
+    <a href="/market">Market</a>
+</nav>
+
+<main class="page">
+
+    <a
+        class="back"
+        href="/my-orders"
+    >
+        ← Back to My Orders
+    </a>
+
+    <div id="content"></div>
+
+</main>
+
+<script>
+
+const orderNumber =
+    {{ order_number|tojson }};
+
+const phone =
+    localStorage.getItem(
+        "wenura_customer_phone"
+    );
+
+function escapeHtml(value){
+
+    return String(
+        value ?? ""
+    )
+    .replaceAll("&","&amp;")
+    .replaceAll("<","&lt;")
+    .replaceAll(">","&gt;")
+    .replaceAll('"',"&quot;")
+    .replaceAll("'","&#039;");
+}
+
+function money(value){
+
+    return Number(
+        value || 0
+    ).toLocaleString(
+        "en-LK",
+        {
+            minimumFractionDigits:2,
+            maximumFractionDigits:2
+        }
+    );
+}
+
+function formatDate(value){
+
+    if(!value){
+        return "—";
+    }
+
+    const date =
+        new Date(value);
+
+    if(
+        Number.isNaN(
+            date.getTime()
+        )
+    ){
+        return value;
+    }
+
+    return date.toLocaleString(
+        "en-LK",
+        {
+            dateStyle:"medium",
+            timeStyle:"short"
+        }
+    );
+}
+
+function statusText(value){
+
+    return String(
+        value || "PENDING"
+    )
+    .replaceAll("_"," ")
+    .toLowerCase()
+    .replace(/\b\w/g,
+        char => char.toUpperCase()
+    );
+}
+
+function statusIndex(status){
+
+    const value =
+        String(
+            status || "PENDING"
+        ).toUpperCase();
+
+    if(
+        value === "CANCELLED"
+    ){
+        return -1;
+    }
+
+    const steps = [
+        "PENDING",
+        "CONFIRMED",
+        "PREPARING",
+        "READY_FOR_PICKUP",
+        "COMPLETED"
+    ];
+
+    return Math.max(
+        0,
+        steps.indexOf(
+            value
+        )
+    );
+}
+
+function renderOrder(order){
+
+    const index =
+        statusIndex(
+            order.status
+        );
+
+    const steps = [
+        [
+            "PENDING",
+            "Order Placed",
+            "Your reservation has been received."
+        ],
+        [
+            "CONFIRMED",
+            "Order Confirmed",
+            "WENURA STORES has confirmed your order."
+        ],
+        [
+            "PREPARING",
+            "Preparing Order",
+            "Your groceries are being prepared."
+        ],
+        [
+            "READY_FOR_PICKUP",
+            "Ready for Pickup",
+            "Your order is ready to collect from the store."
+        ],
+        [
+            "COMPLETED",
+            "Completed",
+            "Order completed."
+        ]
+    ];
+
+    const timeline =
+        order.status === "CANCELLED"
+        ? `
+            <div class="step current">
+                <div class="dot"></div>
+                <div>
+                    <strong>Order Cancelled</strong>
+                    <small>This order has been cancelled.</small>
+                </div>
+            </div>
+        `
+        : steps.map(
+            (step, i) => `
+                <div class="step ${
+                    i < index
+                        ? "done"
+                        : i === index
+                            ? "current"
+                            : ""
+                }">
+                    <div class="dot"></div>
+                    <div>
+                        <strong>
+                            ${escapeHtml(step[1])}
+                        </strong>
+                        <small>
+                            ${escapeHtml(step[2])}
+                        </small>
+                    </div>
+                </div>
+            `
+        ).join("");
+
+    const items =
+        (order.items || [])
+        .map(
+            item => {
+
+                const image =
+                    item.image_url
+                    ? `
+                        <img
+                            src="/static/${escapeHtml(
+                                item.image_url
+                            )}"
+                            alt="${escapeHtml(
+                                item.product_name
+                            )}"
+                        >
+                    `
+                    : "🛒";
+
+                return `
+                    <div class="item">
+
+                        <div class="item-img">
+                            ${image}
+                        </div>
+
+                        <div>
+                            <div class="item-name">
+                                ${escapeHtml(
+                                    item.product_name
+                                )}
+                            </div>
+
+                            <div class="item-meta">
+                                ${item.quantity}
+                                × Rs.
+                                ${money(
+                                    item.unit_price
+                                )}
+                                ${item.unit || ""}
+                            </div>
+                        </div>
+
+                        <div class="item-price">
+                            Rs.
+                            ${money(
+                                item.line_total
+                            )}
+                        </div>
+
+                    </div>
+                `;
+            }
+        ).join("");
+
+    document.getElementById(
+        "content"
+    ).innerHTML = `
+
+        <section class="header">
+
+            <div>
+                <h1>
+                    ${escapeHtml(
+                        order.order_number
+                    )}
+                </h1>
+
+                <div class="muted">
+                    Placed
+                    ${escapeHtml(
+                        formatDate(
+                            order.created_at
+                        )
+                    )}
+                </div>
+            </div>
+
+            <div class="status">
+                ${escapeHtml(
+                    statusText(
+                        order.status
+                    )
+                )}
+            </div>
+
+        </section>
+
+        <section class="grid">
+
+            <div>
+
+                <div class="card">
+
+                    <h2>Order Items</h2>
+
+                    ${items}
+
+                </div>
+
+                <div
+                    class="card"
+                    style="margin-top:20px"
+                >
+
+                    <h2>Order Progress</h2>
+
+                    <div class="timeline">
+                        ${timeline}
+                    </div>
+
+                </div>
+
+            </div>
+
+            <div>
+
+                <div class="card">
+
+                    <h2>Order Summary</h2>
+
+                    <div class="total-row">
+                        <span>Subtotal</span>
+                        <strong>
+                            Rs.
+                            ${money(
+                                order.subtotal
+                            )}
+                        </strong>
+                    </div>
+
+                    <div class="total-row">
+                        <span>Discount</span>
+                        <strong>
+                            - Rs.
+                            ${money(
+                                order.discount_amount
+                            )}
+                        </strong>
+                    </div>
+
+                    <div class="total-row final">
+                        <span>Total</span>
+                        <strong>
+                            Rs.
+                            ${money(
+                                order.total
+                            )}
+                        </strong>
+                    </div>
+
+                </div>
+
+                <div
+                    class="card"
+                    style="margin-top:20px"
+                >
+
+                    <h2>Pickup & Payment</h2>
+
+                    <div class="info">
+
+                        <div class="info-row">
+                            <span>Payment</span>
+                            <strong>Cash</strong>
+                        </div>
+
+                        <div class="info-row">
+                            <span>Payment Status</span>
+                            <strong>
+                                ${escapeHtml(
+                                    statusText(
+                                        order.payment_status
+                                    )
+                                )}
+                            </strong>
+                        </div>
+
+                        <div class="info-row">
+                            <span>Fulfillment</span>
+                            <strong>
+                                Store Pickup
+                            </strong>
+                        </div>
+
+                    </div>
+
+                </div>
+
+                <div
+                    class="card"
+                    style="margin-top:20px"
+                >
+
+                    <h2>Customer</h2>
+
+                    <div class="info">
+
+                        <div class="info-row">
+                            <span>Name</span>
+                            <strong>
+                                ${escapeHtml(
+                                    order.customer_name
+                                )}
+                            </strong>
+                        </div>
+
+                        <div class="info-row">
+                            <span>Phone</span>
+                            <strong>
+                                ${escapeHtml(
+                                    order.customer_phone
+                                )}
+                            </strong>
+                        </div>
+
+                        ${
+                            order.customer_email
+                            ? `
+                                <div class="info-row">
+                                    <span>Email</span>
+                                    <strong>
+                                        ${escapeHtml(
+                                            order.customer_email
+                                        )}
+                                    </strong>
+                                </div>
+                            `
+                            : ""
+                        }
+
+                    </div>
+
+                </div>
+
+                ${
+                    order.notes
+                    ? `
+                        <div
+                            class="card"
+                            style="margin-top:20px"
+                        >
+                            <h2>Order Note</h2>
+                            <div class="muted">
+                                ${escapeHtml(
+                                    order.notes
+                                )}
+                            </div>
+                        </div>
+                    `
+                    : ""
+                }
+
+            </div>
+
+        </section>
+    `;
+}
+
+async function loadOrder(){
+
+    const content =
+        document.getElementById(
+            "content"
+        );
+
+    if(!phone){
+
+        content.innerHTML = `
+            <div class="error">
+                <h2>Phone number required</h2>
+                <p class="muted">
+                    Please open My Orders and enter
+                    the phone number used at checkout.
+                </p>
+                <a href="/my-orders">
+                    Go to My Orders
+                </a>
+            </div>
+        `;
+
+        return;
+    }
+
+    content.innerHTML = `
+        <div class="card">
+            Loading order details...
+        </div>
+    `;
+
+    try{
+
+        const response =
+            await fetch(
+                "/api/orders/" +
+                encodeURIComponent(
+                    orderNumber
+                ) +
+                "?phone=" +
+                encodeURIComponent(
+                    phone
+                )
+            );
+
+        const data =
+            await response.json();
+
+        if(
+            !response.ok ||
+            !data.ok
+        ){
+            throw new Error(
+                data.message ||
+                "Order not found."
+            );
+        }
+
+        renderOrder(
+            data.order
+        );
+
+    }catch(error){
+
+        content.innerHTML = `
+            <div class="error">
+                <h2>Order not found</h2>
+                <p class="muted">
+                    ${escapeHtml(
+                        error.message
+                    )}
+                </p>
+                <a href="/my-orders">
+                    Back to My Orders
+                </a>
+            </div>
+        `;
+    }
+}
+
+loadOrder();
+
+</script>
+
+</body>
+</html>

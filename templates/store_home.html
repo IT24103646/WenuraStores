@@ -1,0 +1,525 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title>WENURA - Fresh & Essential Grocery Market</title>
+
+    <style>
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #35120d;
+            color: white;
+        }
+
+        .hero {
+            min-height: 100vh;
+            position: relative;
+            overflow: hidden;
+
+            background:
+                radial-gradient(
+                    circle at 50% 40%,
+                    #c7462c,
+                    #8f2417 55%,
+                    #4a130d
+                );
+        }
+
+
+        /* NAVBAR */
+
+        .navbar {
+            position: absolute;
+            top: 25px;
+            left: 5%;
+            right: 5%;
+
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+
+            z-index: 20;
+        }
+
+        .logo {
+            font-size: 28px;
+            font-weight: 900;
+            letter-spacing: 3px;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+
+            padding: 10px 15px;
+
+            background: rgba(0,0,0,0.25);
+            border-radius: 30px;
+            backdrop-filter: blur(10px);
+        }
+
+        .nav-links a {
+            color: white;
+            text-decoration: none;
+            padding: 8px 14px;
+            border-radius: 20px;
+            transition: 0.3s;
+        }
+
+        .nav-links a:hover {
+            background: #ef3b2d;
+        }
+
+        .login-btn {
+            color: white;
+            text-decoration: none;
+
+            background: #111;
+            padding: 11px 20px;
+
+            border-radius: 25px;
+
+            font-weight: bold;
+        }
+
+
+        /* HERO */
+
+        .hero-content {
+            min-height: 100vh;
+
+            display: flex;
+            flex-direction: column;
+
+            align-items: center;
+            justify-content: center;
+
+            text-align: center;
+
+            padding: 100px 30px 50px;
+        }
+
+        .small-title {
+            font-size: 25px;
+            font-weight: 800;
+            letter-spacing: 2px;
+
+            margin-bottom: 0;
+        }
+
+        .main-title {
+            font-size: clamp(70px, 12vw, 170px);
+
+            margin: 0;
+
+            font-weight: 1000;
+
+            letter-spacing: 5px;
+
+            color: white;
+
+            text-shadow:
+                8px 8px 0 rgba(50, 10, 5, 0.4);
+
+            transform: perspective(600px)
+                       rotateX(8deg);
+        }
+
+
+        /* PRODUCTS DECORATION */
+
+        .products {
+            display: flex;
+            align-items: end;
+            justify-content: center;
+
+            gap: 15px;
+
+            margin-top: -20px;
+
+            z-index: 5;
+        }
+
+        .product {
+            width: 100px;
+            height: 100px;
+
+            border-radius: 50%;
+
+            display: flex;
+            align-items: center;
+            justify-content: center;
+
+            font-size: 45px;
+
+            background:
+                radial-gradient(
+                    circle,
+                    #ff9b28,
+                    #d6411e
+                );
+
+            box-shadow:
+                0 20px 35px rgba(0,0,0,0.35);
+
+            transition: 0.5s;
+        }
+
+        .product:hover {
+            transform:
+                translateY(-20px)
+                rotateY(25deg)
+                scale(1.1);
+        }
+
+
+        /* INFO */
+
+        .info-area {
+            position: absolute;
+
+            left: 5%;
+            right: 5%;
+            bottom: 40px;
+
+            display: flex;
+            justify-content: space-between;
+
+            align-items: end;
+        }
+
+        .info-card {
+            min-width: 180px;
+
+            padding: 18px 25px;
+
+            border-radius: 20px;
+
+            background: rgba(0,0,0,0.25);
+
+            backdrop-filter: blur(10px);
+        }
+
+        .info-number {
+            font-size: 38px;
+            font-weight: 900;
+        }
+
+        .stars {
+            color: #ffbd28;
+            font-size: 25px;
+        }
+
+        .info-label {
+            margin-top: 5px;
+            opacity: 0.85;
+        }
+
+
+        /* BUTTONS */
+
+        .action-buttons {
+            display: flex;
+            gap: 15px;
+
+            margin-top: 30px;
+        }
+
+        .shop-btn {
+            background: white;
+            color: #111;
+
+            padding: 15px 30px;
+
+            border-radius: 30px;
+
+            text-decoration: none;
+
+            font-weight: bold;
+
+            transition: 0.3s;
+        }
+
+        .shop-btn:hover {
+            transform: translateY(-5px);
+            box-shadow:
+                0 15px 30px rgba(0,0,0,0.3);
+        }
+
+
+        /* CONTACT BUTTONS */
+
+        .contact-buttons {
+            display: flex;
+            gap: 10px;
+        }
+
+        .contact-btn {
+            display: inline-flex;
+
+            align-items: center;
+            justify-content: center;
+
+            width: 50px;
+            height: 50px;
+
+            border-radius: 50%;
+
+            background: #e93627;
+
+            color: white;
+
+            text-decoration: none;
+
+            font-size: 22px;
+
+            transition: 0.3s;
+        }
+
+        .contact-btn:hover {
+            transform: scale(1.1);
+        }
+
+
+        /* MOBILE */
+
+        @media (max-width: 800px) {
+
+            .nav-links {
+                display: none;
+            }
+
+            .main-title {
+                font-size: 70px;
+            }
+
+            .info-area {
+                position: static;
+
+                margin-top: 40px;
+
+                flex-wrap: wrap;
+
+                justify-content: center;
+            }
+
+            .hero-content {
+                padding-top: 130px;
+            }
+
+        }
+
+    </style>
+
+</head>
+
+
+<body>
+
+<section class="hero">
+
+
+    <!-- NAVIGATION -->
+
+    <nav class="navbar">
+
+        <div class="logo">
+            WENURA
+        </div>
+
+
+        <div class="nav-links">
+
+            <a href="/">
+                Home
+            </a>
+
+            <a href="/about">
+                About
+            </a>
+
+            <a href="/market">
+                Market
+            </a>
+
+            <a href="/contact">
+                Contact
+            </a>
+
+        </div>
+
+
+        <a
+            href="/login"
+            class="login-btn"
+        >
+            Login 👤
+        </a>
+
+    </nav>
+
+
+
+    <!-- HERO CONTENT -->
+
+    <div class="hero-content">
+
+        <div class="small-title">
+            FRESH & ESSENTIAL GROCERY
+        </div>
+
+
+        <h1 class="main-title">
+            WENURA
+        </h1>
+
+
+        <div class="products">
+
+            <div class="product">
+                🍅
+            </div>
+
+            <div class="product">
+                🥕
+            </div>
+
+            <div class="product">
+                🥬
+            </div>
+
+            <div class="product">
+                🫑
+            </div>
+
+            <div class="product">
+                🌶️
+            </div>
+
+        </div>
+
+
+        <!-- DYNAMIC INFO -->
+
+        <div class="info-area">
+
+
+            <!-- CUSTOMER RATING -->
+
+            {% if settings.show_customer_rating %}
+
+            <div class="info-card">
+
+                <div class="info-number">
+                    {{ settings.customer_rating }}
+                </div>
+
+                <div class="stars">
+                    ★★★★★
+                </div>
+
+                <div class="info-label">
+                    Customer Rating
+                </div>
+
+            </div>
+
+            {% endif %}
+
+
+
+            <!-- ACTION -->
+
+            <div>
+
+                <div class="action-buttons">
+
+                    <a
+                        href="/market"
+                        class="shop-btn"
+                    >
+                        Shop Our Market 🛒
+                    </a>
+
+                </div>
+
+            </div>
+
+
+
+            <!-- SATISFIED CUSTOMERS -->
+
+            {% if settings.show_satisfied_customers %}
+
+            <div class="info-card">
+
+                <div class="info-number">
+                    {{ settings.satisfied_customers }}
+                </div>
+
+                <div class="info-label">
+                    Satisfied Customers
+                </div>
+
+            </div>
+
+            {% endif %}
+
+
+        </div>
+
+
+        <!-- LOCATION / CONTACT -->
+
+        <div class="contact-buttons">
+
+            {% if settings.location %}
+
+            <a
+                href="https://www.google.com/maps/search/?api=1&query={{ settings.location | urlencode }}"
+                target="_blank"
+                class="contact-btn"
+                title="{{ settings.location }}"
+            >
+                📍
+            </a>
+
+            {% endif %}
+
+
+            {% if settings.contact_number %}
+
+            <a
+                href="tel:{{ settings.contact_number }}"
+                class="contact-btn"
+                title="{{ settings.contact_number }}"
+            >
+                📞
+            </a>
+
+            {% endif %}
+
+        </div>
+
+    </div>
+
+</section>
+
+</body>
+
+</html>

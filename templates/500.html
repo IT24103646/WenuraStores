@@ -1,0 +1,8 @@
+{% extends 'public_base.html' %}
+{% block title %}Something Went Wrong | WENURA STORES{% endblock %}
+{% block content %}
+<span class="eyebrow">500</span>
+<h1>We hit a checkout aisle blockage.</h1>
+<p class="lead">The page could not be completed right now. Please try again shortly.</p>
+<a class="public-button" href="{{ url_for('index') }}">Return Home</a>
+{% endblock %}

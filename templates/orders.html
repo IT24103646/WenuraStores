@@ -1,0 +1,2364 @@
+{% extends "base.html" %}
+
+{% block title %}
+WENURA STORES | Online Orders
+{% endblock %}
+
+{% block page_title %}
+Online Orders
+{% endblock %}
+
+{% block content %}
+
+<div class="orders-page">
+
+    <!-- HEADER -->
+    <div class="panel orders-header">
+
+        <div>
+            <div class="eyebrow">
+                WENURA STORES
+            </div>
+
+            <h2>
+                Online Orders
+            </h2>
+
+            <p>
+                Manage customer pickup orders from one place.
+            </p>
+        </div>
+
+        <div class="header-actions">
+
+            <button
+                class="btn btn-outline-primary"
+                onclick="loadOrders()"
+            >
+                ↻ Refresh
+            </button>
+
+            <a
+                href="{{ url_for('dashboard') }}"
+                class="btn btn-primary"
+            >
+                Dashboard
+            </a>
+
+        </div>
+
+    </div>
+
+
+    <!-- STATUS CARDS -->
+    <div class="status-grid">
+
+        <div
+            class="status-card pending"
+            onclick="setFilter('PENDING')"
+        >
+            <span>Pending</span>
+            <strong id="countPending">0</strong>
+            <small>Awaiting confirmation</small>
+        </div>
+
+
+        <div
+            class="status-card confirmed"
+            onclick="setFilter('CONFIRMED')"
+        >
+            <span>Confirmed</span>
+            <strong id="countConfirmed">0</strong>
+            <small>Confirmed orders</small>
+        </div>
+
+
+        <div
+            class="status-card preparing"
+            onclick="setFilter('PREPARING')"
+        >
+            <span>Preparing</span>
+            <strong id="countPreparing">0</strong>
+            <small>Being prepared</small>
+        </div>
+
+
+        <div
+            class="status-card ready"
+            onclick="setFilter('READY')"
+        >
+            <span>Ready</span>
+            <strong id="countReady">0</strong>
+            <small>Ready for pickup</small>
+        </div>
+
+
+        <div
+            class="status-card completed"
+            onclick="setFilter('COMPLETED')"
+        >
+            <span>Completed</span>
+            <strong id="countCompleted">0</strong>
+            <small>Collected orders</small>
+        </div>
+
+
+        <div
+            class="status-card cancelled"
+            onclick="setFilter('CANCELLED')"
+        >
+            <span>Cancelled</span>
+            <strong id="countCancelled">0</strong>
+            <small>Cancelled orders</small>
+        </div>
+
+    </div>
+
+
+    <!-- CONTROLS -->
+    <div class="panel controls">
+
+        <div class="control-row">
+
+            <div class="search-box">
+
+                <label>
+                    Search
+                </label>
+
+                <input
+                    id="searchInput"
+                    type="search"
+                    placeholder="Order number, customer or phone..."
+                    oninput="renderOrders()"
+                >
+
+            </div>
+
+
+            <div class="filter-box">
+
+                <label>
+                    Status
+                </label>
+
+                <select
+                    id="statusFilter"
+                    onchange="loadOrders()"
+                >
+                    <option value="ALL">
+                        All Orders
+                    </option>
+
+                    <option value="PENDING">
+                        Pending
+                    </option>
+
+                    <option value="CONFIRMED">
+                        Confirmed
+                    </option>
+
+                    <option value="PREPARING">
+                        Preparing
+                    </option>
+
+                    <option value="READY">
+                        Ready
+                    </option>
+
+                    <option value="COMPLETED">
+                        Completed
+                    </option>
+
+                    <option value="CANCELLED">
+                        Cancelled
+                    </option>
+
+                </select>
+
+            </div>
+
+
+            <div class="auto-refresh">
+
+                <label>
+                    Auto Refresh
+                </label>
+
+                <button
+                    id="autoRefreshBtn"
+                    class="btn btn-outline-secondary"
+                    onclick="toggleAutoRefresh()"
+                >
+                    ON
+                </button>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- ORDERS -->
+    <div class="panel orders-panel">
+
+        <div class="section-heading">
+
+            <div>
+                <h5>
+                    Customer Orders
+                </h5>
+
+                <small id="orderSummary">
+                    Loading...
+                </small>
+            </div>
+
+            <span
+                id="lastUpdated"
+                class="last-updated"
+            >
+                —
+            </span>
+
+        </div>
+
+
+        <div
+            id="loading"
+            class="loading-state"
+        >
+            Loading orders...
+        </div>
+
+
+        <div
+            id="emptyState"
+            class="empty-state"
+            style="display:none;"
+        >
+            <div class="empty-icon">
+                🛒
+            </div>
+
+            <h5>
+                No orders found
+            </h5>
+
+            <p>
+                New customer orders will appear here.
+            </p>
+        </div>
+
+
+        <div
+            id="ordersList"
+            class="orders-list"
+        ></div>
+
+    </div>
+
+</div>
+
+
+<!-- ORDER DETAILS MODAL -->
+
+<div
+    id="orderModal"
+    class="modal-backdrop-custom"
+    style="display:none;"
+    onclick="closeModal(event)"
+>
+
+    <div
+        class="order-modal"
+        onclick="event.stopPropagation()"
+    >
+
+        <div class="modal-header-custom">
+
+            <div>
+
+                <small>
+                    Order Details
+                </small>
+
+                <h4 id="modalOrderNumber">
+                    —
+                </h4>
+
+            </div>
+
+            <button
+                class="close-btn"
+                onclick="closeOrderModal()"
+            >
+                ×
+            </button>
+
+        </div>
+
+
+        <div
+            id="modalContent"
+            class="modal-content-custom"
+        ></div>
+
+    </div>
+
+</div>
+
+
+<style>
+
+.orders-page {
+    padding-bottom: 40px;
+}
+
+
+/* HEADER */
+
+.orders-header {
+    padding: 25px;
+
+    display: flex;
+
+    justify-content: space-between;
+
+    align-items: flex-start;
+
+    gap: 20px;
+
+    margin-bottom: 20px;
+}
+
+
+.eyebrow {
+    color: #a62b1d;
+
+    font-size: 10px;
+
+    font-weight: 900;
+
+    letter-spacing: 2px;
+}
+
+
+.orders-header h2 {
+    margin: 6px 0;
+
+    font-weight: 950;
+}
+
+
+.orders-header p {
+    margin: 0;
+
+    color: #756b67;
+
+    font-size: 13px;
+}
+
+
+.header-actions {
+    display: flex;
+
+    gap: 8px;
+
+    flex-wrap: wrap;
+}
+
+
+/* STATUS CARDS */
+
+.status-grid {
+
+    display: grid;
+
+    grid-template-columns:
+        repeat(
+            6,
+            minmax(130px, 1fr)
+        );
+
+    gap: 12px;
+
+    margin-bottom: 20px;
+}
+
+
+.status-card {
+
+    background: #fff;
+
+    border:
+        1px solid #eadfda;
+
+    border-radius: 14px;
+
+    padding: 16px;
+
+    cursor: pointer;
+
+    transition:
+        transform .18s ease,
+        box-shadow .18s ease;
+}
+
+
+.status-card:hover {
+
+    transform: translateY(-2px);
+
+    box-shadow:
+        0 9px 22px
+        rgba(60,35,25,.07);
+}
+
+
+.status-card span {
+
+    display: block;
+
+    color: #756b67;
+
+    font-size: 10px;
+
+    font-weight: 850;
+
+    text-transform: uppercase;
+}
+
+
+.status-card strong {
+
+    display: block;
+
+    margin: 6px 0;
+
+    font-size: 25px;
+
+    font-weight: 950;
+}
+
+
+.status-card small {
+
+    color: #8a7f7a;
+
+    font-size: 9px;
+}
+
+
+.status-card.pending {
+    border-top: 3px solid #d97706;
+}
+
+
+.status-card.confirmed {
+    border-top: 3px solid #2563eb;
+}
+
+
+.status-card.preparing {
+    border-top: 3px solid #ea580c;
+}
+
+
+.status-card.ready {
+    border-top: 3px solid #059669;
+}
+
+
+.status-card.completed {
+    border-top: 3px solid #16a34a;
+}
+
+
+.status-card.cancelled {
+    border-top: 3px solid #dc2626;
+}
+
+
+/* CONTROLS */
+
+.controls {
+    padding: 18px;
+
+    margin-bottom: 20px;
+}
+
+
+.control-row {
+
+    display: grid;
+
+    grid-template-columns:
+        2fr
+        1fr
+        auto;
+
+    gap: 13px;
+
+    align-items: end;
+}
+
+
+.control-row label {
+
+    display: block;
+
+    color: #756b67;
+
+    font-size: 10px;
+
+    font-weight: 850;
+
+    margin-bottom: 6px;
+
+    text-transform: uppercase;
+}
+
+
+.control-row input,
+.control-row select {
+
+    width: 100%;
+
+    height: 43px;
+
+    border:
+        1px solid #dcd1cc;
+
+    border-radius: 9px;
+
+    padding: 0 11px;
+
+    outline: none;
+}
+
+
+.control-row input:focus,
+.control-row select:focus {
+
+    border-color: #a62b1d;
+}
+
+
+.auto-refresh {
+
+    min-width: 100px;
+}
+
+
+/* ORDERS PANEL */
+
+.orders-panel {
+
+    padding: 20px;
+}
+
+
+.section-heading {
+
+    display: flex;
+
+    justify-content: space-between;
+
+    align-items: center;
+
+    gap: 15px;
+
+    margin-bottom: 18px;
+}
+
+
+.section-heading h5 {
+
+    margin: 0 0 4px;
+
+    font-weight: 900;
+}
+
+
+.section-heading small {
+
+    color: #756b67;
+
+    font-size: 11px;
+}
+
+
+.last-updated {
+
+    color: #8a7f7a;
+
+    font-size: 10px;
+}
+
+
+/* ORDER CARD */
+
+.order-card {
+
+    border:
+        1px solid #eadfda;
+
+    border-radius: 14px;
+
+    padding: 18px;
+
+    margin-bottom: 12px;
+
+    background: #fff;
+
+    transition:
+        box-shadow .18s ease;
+}
+
+
+.order-card:hover {
+
+    box-shadow:
+        0 8px 22px
+        rgba(60,35,25,.06);
+}
+
+
+.order-top {
+
+    display: flex;
+
+    justify-content: space-between;
+
+    align-items: flex-start;
+
+    gap: 15px;
+}
+
+
+.order-number {
+
+    font-weight: 950;
+
+    font-size: 15px;
+}
+
+
+.customer-name {
+
+    margin-top: 4px;
+
+    color: #756b67;
+
+    font-size: 12px;
+}
+
+
+.order-meta {
+
+    display: flex;
+
+    flex-wrap: wrap;
+
+    gap: 7px;
+
+    margin-top: 12px;
+}
+
+
+.meta-chip {
+
+    padding:
+        6px
+        9px;
+
+    border-radius: 999px;
+
+    background: #f7f2ef;
+
+    color: #675b56;
+
+    font-size: 9px;
+
+    font-weight: 750;
+}
+
+
+.status-pill {
+
+    display: inline-flex;
+
+    align-items: center;
+
+    padding:
+        7px
+        10px;
+
+    border-radius: 999px;
+
+    font-size: 9px;
+
+    font-weight: 900;
+
+    text-transform: uppercase;
+}
+
+
+.status-PENDING {
+
+    background: #fff5e6;
+
+    color: #9a580b;
+}
+
+
+.status-CONFIRMED {
+
+    background: #edf4ff;
+
+    color: #245c9c;
+}
+
+
+.status-PREPARING {
+
+    background: #fff1e8;
+
+    color: #b65c16;
+}
+
+
+.status-READY {
+
+    background: #eaf8f0;
+
+    color: #12693e;
+}
+
+
+.status-COMPLETED {
+
+    background: #e9f8ee;
+
+    color: #166534;
+}
+
+
+.status-CANCELLED {
+
+    background: #fff0ef;
+
+    color: #b3261e;
+}
+
+
+.order-middle {
+
+    display: grid;
+
+    grid-template-columns:
+        1fr
+        1fr
+        1fr
+        auto;
+
+    gap: 15px;
+
+    margin-top: 16px;
+
+    padding-top: 15px;
+
+    border-top:
+        1px solid #f0e7e2;
+}
+
+
+.order-info span {
+
+    display: block;
+
+    color: #8a7f7a;
+
+    font-size: 9px;
+
+    text-transform: uppercase;
+
+    font-weight: 800;
+}
+
+
+.order-info strong {
+
+    display: block;
+
+    margin-top: 4px;
+
+    font-size: 13px;
+}
+
+
+.order-actions {
+
+    display: flex;
+
+    justify-content: flex-end;
+
+    align-items: center;
+
+    gap: 7px;
+
+    flex-wrap: wrap;
+}
+
+
+.order-actions select {
+
+    height: 35px;
+
+    border:
+        1px solid #dcd1cc;
+
+    border-radius: 8px;
+
+    padding:
+        0
+        8px;
+
+    font-size: 10px;
+
+    font-weight: 750;
+}
+
+
+.order-actions button {
+
+    height: 35px;
+
+    padding:
+        0
+        11px;
+
+    border-radius: 8px;
+
+    font-size: 10px;
+}
+
+
+/* EMPTY / LOADING */
+
+.loading-state {
+
+    padding:
+        45px
+        10px;
+
+    text-align: center;
+
+    color: #756b67;
+}
+
+
+.empty-state {
+
+    text-align: center;
+
+    padding:
+        50px
+        15px;
+
+    color: #756b67;
+}
+
+
+.empty-icon {
+
+    font-size: 38px;
+
+    margin-bottom: 8px;
+}
+
+
+.empty-state h5 {
+
+    margin-bottom: 5px;
+
+    font-weight: 900;
+}
+
+
+.empty-state p {
+
+    font-size: 12px;
+}
+
+
+/* MODAL */
+
+.modal-backdrop-custom {
+
+    position: fixed;
+
+    inset: 0;
+
+    z-index: 9999;
+
+    background:
+        rgba(20,15,13,.55);
+
+    display: flex;
+
+    align-items: center;
+
+    justify-content: center;
+
+    padding: 20px;
+}
+
+
+.order-modal {
+
+    width:
+        min(
+            720px,
+            100%
+        );
+
+    max-height: 90vh;
+
+    overflow-y: auto;
+
+    background: white;
+
+    border-radius: 17px;
+
+    box-shadow:
+        0 25px 80px
+        rgba(0,0,0,.22);
+}
+
+
+.modal-header-custom {
+
+    display: flex;
+
+    justify-content: space-between;
+
+    align-items: flex-start;
+
+    padding: 20px;
+
+    border-bottom:
+        1px solid #eee6e1;
+}
+
+
+.modal-header-custom small {
+
+    color: #756b67;
+
+    font-size: 10px;
+
+    text-transform: uppercase;
+
+    font-weight: 850;
+}
+
+
+.modal-header-custom h4 {
+
+    margin:
+        5px
+        0
+        0;
+
+    font-weight: 950;
+}
+
+
+.close-btn {
+
+    width: 35px;
+
+    height: 35px;
+
+    border: 0;
+
+    border-radius: 9px;
+
+    background: #f4efec;
+
+    font-size: 23px;
+
+    cursor: pointer;
+}
+
+
+.modal-content-custom {
+
+    padding: 20px;
+}
+
+
+.customer-box {
+
+    display: grid;
+
+    grid-template-columns:
+        repeat(3, 1fr);
+
+    gap: 12px;
+
+    margin-bottom: 18px;
+}
+
+
+.customer-detail {
+
+    padding: 12px;
+
+    border-radius: 10px;
+
+    background: #faf7f5;
+}
+
+
+.customer-detail span {
+
+    display: block;
+
+    color: #8a7f7a;
+
+    font-size: 9px;
+
+    text-transform: uppercase;
+
+    font-weight: 850;
+}
+
+
+.customer-detail strong {
+
+    display: block;
+
+    margin-top: 5px;
+
+    font-size: 12px;
+}
+
+
+.items-table {
+
+    width: 100%;
+
+    border-collapse: collapse;
+}
+
+
+.items-table th,
+.items-table td {
+
+    padding:
+        9px 7px;
+
+    border-bottom:
+        1px solid #eee6e1;
+
+    font-size: 11px;
+
+    text-align: left;
+}
+
+
+.items-table th {
+
+    color: #756b67;
+
+    font-size: 9px;
+
+    text-transform: uppercase;
+}
+
+
+.total-box {
+
+    display: flex;
+
+    justify-content: flex-end;
+
+    gap: 20px;
+
+    margin-top: 15px;
+
+    font-size: 14px;
+}
+
+
+.total-box strong {
+
+    font-size: 18px;
+
+    font-weight: 950;
+}
+
+
+.notes-box {
+
+    margin-top: 15px;
+
+    padding: 12px;
+
+    border-radius: 9px;
+
+    background: #fffaf1;
+
+    color: #755f31;
+
+    font-size: 11px;
+}
+
+
+/* RESPONSIVE */
+
+@media (max-width: 1100px) {
+
+    .status-grid {
+
+        grid-template-columns:
+            repeat(3, 1fr);
+    }
+
+    .order-middle {
+
+        grid-template-columns:
+            1fr 1fr;
+    }
+
+}
+
+
+@media (max-width: 700px) {
+
+    .orders-header {
+
+        flex-direction: column;
+    }
+
+    .status-grid {
+
+        grid-template-columns:
+            1fr 1fr;
+    }
+
+    .control-row {
+
+        grid-template-columns:
+            1fr;
+    }
+
+    .order-top {
+
+        flex-direction: column;
+    }
+
+    .order-middle {
+
+        grid-template-columns:
+            1fr;
+    }
+
+    .order-actions {
+
+        justify-content: flex-start;
+    }
+
+    .customer-box {
+
+        grid-template-columns:
+            1fr;
+    }
+
+}
+
+
+@media (max-width: 450px) {
+
+    .status-grid {
+
+        grid-template-columns:
+            1fr;
+    }
+
+}
+
+</style>
+
+{% endblock %}
+
+
+{% block scripts %}
+
+<script>
+
+let orders = [];
+
+let autoRefresh = true;
+
+let refreshTimer = null;
+
+
+/* =====================================================
+   HELPERS
+===================================================== */
+
+function money(value) {
+
+    return Number(
+        value || 0
+    ).toLocaleString(
+        "en-LK",
+        {
+            minimumFractionDigits: 2,
+            maximumFractionDigits: 2
+        }
+    );
+}
+
+
+function escapeHtml(value) {
+
+    return String(
+        value ?? ""
+    )
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;")
+    .replaceAll("'", "&#039;");
+}
+
+
+function formatStatus(status) {
+
+    return String(
+        status || "PENDING"
+    ).toUpperCase();
+}
+
+
+function setFilter(status) {
+
+    document.getElementById(
+        "statusFilter"
+    ).value = status;
+
+    loadOrders();
+}
+
+
+/* =====================================================
+   LOAD ORDERS
+===================================================== */
+
+async function loadOrders() {
+
+    const status =
+        document.getElementById(
+            "statusFilter"
+        ).value;
+
+
+    const loading =
+        document.getElementById(
+            "loading"
+        );
+
+
+    loading.style.display =
+        "block";
+
+
+    try {
+
+        const response =
+            await fetch(
+                "/api/orders?status=" +
+                encodeURIComponent(status)
+            );
+
+
+        const result =
+            await response.json();
+
+
+        if (
+            !response.ok ||
+            !result.ok
+        ) {
+
+            throw new Error(
+                result.message ||
+                "Unable to load orders."
+            );
+
+        }
+
+
+        orders =
+            result.orders || [];
+
+
+        updateCounts();
+
+        renderOrders();
+
+
+        document.getElementById(
+            "lastUpdated"
+        ).textContent =
+            "Updated " +
+            new Date().toLocaleTimeString(
+                "en-LK"
+            );
+
+    }
+
+    catch (error) {
+
+        console.error(error);
+
+        document.getElementById(
+            "ordersList"
+        ).innerHTML = `
+
+            <div class="empty-state">
+
+                <div class="empty-icon">
+                    ⚠️
+                </div>
+
+                <h5>
+                    Unable to load orders
+                </h5>
+
+                <p>
+                    ${escapeHtml(
+                        error.message
+                    )}
+                </p>
+
+            </div>
+
+        `;
+
+    }
+
+    finally {
+
+        loading.style.display =
+            "none";
+
+    }
+
+}
+
+
+/* =====================================================
+   COUNTS
+===================================================== */
+
+function updateCounts() {
+
+    const counts = {
+
+        PENDING: 0,
+
+        CONFIRMED: 0,
+
+        PREPARING: 0,
+
+        READY: 0,
+
+        COMPLETED: 0,
+
+        CANCELLED: 0
+
+    };
+
+
+    /*
+     * If the current API response is filtered,
+     * counts are only for that filter.
+     *
+     * To keep dashboard cards accurate,
+     * request all orders separately.
+     */
+
+    fetch(
+        "/api/orders?status=ALL"
+    )
+    .then(
+        response =>
+            response.json()
+    )
+    .then(
+        result => {
+
+            if (
+                !result.ok
+            ) {
+                return;
+            }
+
+
+            const allOrders =
+                result.orders || [];
+
+
+            allOrders.forEach(
+                order => {
+
+                    const status =
+                        formatStatus(
+                            order.status
+                        );
+
+
+                    if (
+                        counts[
+                            status
+                        ] !== undefined
+                    ) {
+
+                        counts[
+                            status
+                        ]++;
+
+                    }
+
+                }
+            );
+
+
+            document.getElementById(
+                "countPending"
+            ).textContent =
+                counts.PENDING;
+
+
+            document.getElementById(
+                "countConfirmed"
+            ).textContent =
+                counts.CONFIRMED;
+
+
+            document.getElementById(
+                "countPreparing"
+            ).textContent =
+                counts.PREPARING;
+
+
+            document.getElementById(
+                "countReady"
+            ).textContent =
+                counts.READY;
+
+
+            document.getElementById(
+                "countCompleted"
+            ).textContent =
+                counts.COMPLETED;
+
+
+            document.getElementById(
+                "countCancelled"
+            ).textContent =
+                counts.CANCELLED;
+
+        }
+    )
+    .catch(
+        error =>
+            console.error(
+                "COUNT ERROR:",
+                error
+            )
+    );
+
+}
+
+
+/* =====================================================
+   RENDER ORDERS
+===================================================== */
+
+function renderOrders() {
+
+    const container =
+        document.getElementById(
+            "ordersList"
+        );
+
+
+    const empty =
+        document.getElementById(
+            "emptyState"
+        );
+
+
+    const search =
+        document.getElementById(
+            "searchInput"
+        )
+        .value
+        .trim()
+        .toLowerCase();
+
+
+    const filtered =
+        orders.filter(
+            order => {
+
+                const text = [
+
+                    order.order_number,
+
+                    order.customer_name,
+
+                    order.customer_phone,
+
+                    order.customer_email
+
+                ]
+                .join(" ")
+                .toLowerCase();
+
+
+                return (
+                    !search ||
+                    text.includes(
+                        search
+                    )
+                );
+
+            }
+        );
+
+
+    document.getElementById(
+        "orderSummary"
+    ).textContent =
+        `${filtered.length} order${
+            filtered.length === 1
+                ? ""
+                : "s"
+        }`;
+
+
+    if (
+        filtered.length === 0
+    ) {
+
+        container.innerHTML = "";
+
+        empty.style.display =
+            "block";
+
+        return;
+
+    }
+
+
+    empty.style.display =
+        "none";
+
+
+    container.innerHTML =
+        filtered
+        .map(
+            order =>
+                createOrderCard(
+                    order
+                )
+        )
+        .join("");
+
+}
+
+
+/* =====================================================
+   ORDER CARD
+===================================================== */
+
+function createOrderCard(
+    order
+) {
+
+    const status =
+        formatStatus(
+            order.status
+        );
+
+
+    const items =
+        order.items || [];
+
+
+    const itemCount =
+        items.reduce(
+            (
+                total,
+                item
+            ) =>
+                total +
+                Number(
+                    item.quantity || 0
+                ),
+            0
+        );
+
+
+    return `
+
+        <div class="order-card">
+
+            <div class="order-top">
+
+                <div>
+
+                    <div class="order-number">
+
+                        ${escapeHtml(
+                            order.order_number ||
+                            "ORDER"
+                        )}
+
+                    </div>
+
+                    <div class="customer-name">
+
+                        ${escapeHtml(
+                            order.customer_name ||
+                            "Customer"
+                        )}
+
+                        ·
+
+                        ${escapeHtml(
+                            order.customer_phone ||
+                            ""
+                        )}
+
+                    </div>
+
+                </div>
+
+
+                <span
+                    class="
+                        status-pill
+                        status-${status}
+                    "
+                >
+                    ${status}
+                </span>
+
+            </div>
+
+
+            <div class="order-meta">
+
+                <span class="meta-chip">
+
+                    🛍️
+                    ${itemCount}
+                    item${
+                        itemCount === 1
+                            ? ""
+                            : "s"
+                    }
+
+                </span>
+
+
+                <span class="meta-chip">
+
+                    📦
+                    ${escapeHtml(
+                        order.fulfillment_method ||
+                        "STORE_PICKUP"
+                    )}
+
+                </span>
+
+
+                <span class="meta-chip">
+
+                    💳
+                    ${escapeHtml(
+                        order.payment_method ||
+                        "CASH"
+                    )}
+
+                </span>
+
+
+                <span class="meta-chip">
+
+                    🕒
+                    ${escapeHtml(
+                        order.created_at ||
+                        ""
+                    )}
+
+                </span>
+
+            </div>
+
+
+            <div class="order-middle">
+
+                <div class="order-info">
+
+                    <span>
+                        Customer
+                    </span>
+
+                    <strong>
+                        ${escapeHtml(
+                            order.customer_name ||
+                            "-"
+                        )}
+                    </strong>
+
+                </div>
+
+
+                <div class="order-info">
+
+                    <span>
+                        Phone
+                    </span>
+
+                    <strong>
+                        ${escapeHtml(
+                            order.customer_phone ||
+                            "-"
+                        )}
+                    </strong>
+
+                </div>
+
+
+                <div class="order-info">
+
+                    <span>
+                        Order Total
+                    </span>
+
+                    <strong>
+                        Rs.
+                        ${money(
+                            order.total
+                        )}
+                    </strong>
+
+                </div>
+
+
+                <div class="order-actions">
+
+                    <select
+                        onchange="
+                            changeStatus(
+                                '${escapeHtml(
+                                    order.order_id
+                                )}',
+                                this.value
+                            )
+                        "
+                    >
+
+                        ${statusOptions(
+                            status
+                        )}
+
+                    </select>
+
+
+                    <button
+                        class="btn btn-outline-primary"
+                        onclick="
+                            openOrderModal(
+                                '${escapeHtml(
+                                    order.order_id
+                                )}'
+                            )
+                        "
+                    >
+                        Details
+                    </button>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    `;
+}
+
+
+/* =====================================================
+   STATUS OPTIONS
+===================================================== */
+
+function statusOptions(
+    current
+) {
+
+    const statuses = [
+
+        "PENDING",
+
+        "CONFIRMED",
+
+        "PREPARING",
+
+        "READY",
+
+        "COMPLETED",
+
+        "CANCELLED"
+
+    ];
+
+
+    return statuses
+        .map(
+            status =>
+                `
+
+                <option
+                    value="${status}"
+                    ${
+                        status === current
+                            ? "selected"
+                            : ""
+                    }
+                >
+                    ${status}
+                </option>
+
+                `
+        )
+        .join("");
+
+}
+
+
+/* =====================================================
+   CHANGE STATUS
+===================================================== */
+
+async function changeStatus(
+    orderId,
+    status
+) {
+
+    const order =
+        orders.find(
+            item =>
+                String(
+                    item.order_id
+                ) ===
+                String(
+                    orderId
+                )
+        );
+
+
+    if (!order) {
+        return;
+    }
+
+
+    const oldStatus =
+        formatStatus(
+            order.status
+        );
+
+
+    if (
+        oldStatus === status
+    ) {
+
+        return;
+
+    }
+
+
+    const confirmed =
+        confirm(
+            `Change order ${
+                order.order_number
+            } from ${
+                oldStatus
+            } to ${
+                status
+            }?`
+        );
+
+
+    if (!confirmed) {
+
+        renderOrders();
+
+        return;
+
+    }
+
+
+    try {
+
+        const response =
+            await fetch(
+                "/api/orders/" +
+                encodeURIComponent(
+                    orderId
+                ),
+                {
+
+                    method:
+                        "PUT",
+
+                    headers: {
+
+                        "Content-Type":
+                            "application/json"
+
+                    },
+
+                    body:
+                        JSON.stringify({
+                            status:
+                                status
+                        })
+
+                }
+            );
+
+
+        const result =
+            await response.json();
+
+
+        if (
+            !response.ok ||
+            !result.ok
+        ) {
+
+            throw new Error(
+                result.message ||
+                "Unable to update order."
+            );
+
+        }
+
+
+        await loadOrders();
+
+    }
+
+    catch (error) {
+
+        alert(
+            error.message
+        );
+
+        renderOrders();
+
+    }
+
+}
+
+
+/* =====================================================
+   MODAL
+===================================================== */
+
+function openOrderModal(
+    orderId
+) {
+
+    const order =
+        orders.find(
+            item =>
+                String(
+                    item.order_id
+                ) ===
+                String(
+                    orderId
+                )
+        );
+
+
+    if (!order) {
+        return;
+    }
+
+
+    document.getElementById(
+        "modalOrderNumber"
+    ).textContent =
+        order.order_number ||
+        "Order";
+
+
+    const items =
+        order.items || [];
+
+
+    const itemRows =
+        items.map(
+            item => `
+
+                <tr>
+
+                    <td>
+                        ${escapeHtml(
+                            item.product_name ||
+                            "Product"
+                        )}
+                    </td>
+
+                    <td>
+                        ${Number(
+                            item.quantity || 0
+                        )}
+                    </td>
+
+                    <td>
+                        Rs.
+                        ${money(
+                            item.unit_price
+                        )}
+                    </td>
+
+                    <td>
+                        ${money(
+                            item.discount_amount
+                        )}
+                    </td>
+
+                    <td>
+                        <strong>
+                            Rs.
+                            ${money(
+                                item.line_total
+                            )}
+                        </strong>
+                    </td>
+
+                </tr>
+
+            `
+        )
+        .join("");
+
+
+    document.getElementById(
+        "modalContent"
+    ).innerHTML = `
+
+        <div class="customer-box">
+
+            <div class="customer-detail">
+
+                <span>
+                    Customer
+                </span>
+
+                <strong>
+                    ${escapeHtml(
+                        order.customer_name ||
+                        "-"
+                    )}
+                </strong>
+
+            </div>
+
+
+            <div class="customer-detail">
+
+                <span>
+                    Phone
+                </span>
+
+                <strong>
+                    ${escapeHtml(
+                        order.customer_phone ||
+                        "-"
+                    )}
+                </strong>
+
+            </div>
+
+
+            <div class="customer-detail">
+
+                <span>
+                    Email
+                </span>
+
+                <strong>
+                    ${escapeHtml(
+                        order.customer_email ||
+                        "-"
+                    )}
+                </strong>
+
+            </div>
+
+        </div>
+
+
+        <div class="table-responsive">
+
+            <table class="items-table">
+
+                <thead>
+
+                    <tr>
+
+                        <th>
+                            Product
+                        </th>
+
+                        <th>
+                            Qty
+                        </th>
+
+                        <th>
+                            Unit Price
+                        </th>
+
+                        <th>
+                            Discount
+                        </th>
+
+                        <th>
+                            Total
+                        </th>
+
+                    </tr>
+
+                </thead>
+
+
+                <tbody>
+
+                    ${
+                        itemRows ||
+                        `
+                            <tr>
+                                <td
+                                    colspan="5"
+                                    class="empty"
+                                >
+                                    No items.
+                                </td>
+                            </tr>
+                        `
+                    }
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+
+        <div class="total-box">
+
+            <span>
+                Subtotal:
+                <strong>
+                    Rs.
+                    ${money(
+                        order.subtotal
+                    )}
+                </strong>
+            </span>
+
+            <span>
+                Discount:
+                <strong>
+                    Rs.
+                    ${money(
+                        order.discount_amount
+                    )}
+                </strong>
+            </span>
+
+            <span>
+                Total:
+                <strong>
+                    Rs.
+                    ${money(
+                        order.total
+                    )}
+                </strong>
+            </span>
+
+        </div>
+
+
+        ${
+            order.notes
+                ? `
+                    <div class="notes-box">
+
+                        <strong>
+                            Customer Notes:
+                        </strong>
+
+                        <br>
+
+                        ${escapeHtml(
+                            order.notes
+                        )}
+
+                    </div>
+                `
+                : ""
+        }
+
+    `;
+
+
+    document.getElementById(
+        "orderModal"
+    ).style.display =
+        "flex";
+
+}
+
+
+function closeOrderModal() {
+
+    document.getElementById(
+        "orderModal"
+    ).style.display =
+        "none";
+
+}
+
+
+function closeModal(
+    event
+) {
+
+    if (
+        event.target.id ===
+        "orderModal"
+    ) {
+
+        closeOrderModal();
+
+    }
+
+}
+
+
+/* =====================================================
+   AUTO REFRESH
+===================================================== */
+
+function toggleAutoRefresh() {
+
+    autoRefresh =
+        !autoRefresh;
+
+
+    const button =
+        document.getElementById(
+            "autoRefreshBtn"
+        );
+
+
+    if (autoRefresh) {
+
+        button.textContent =
+            "ON";
+
+        startAutoRefresh();
+
+    } else {
+
+        button.textContent =
+            "OFF";
+
+        stopAutoRefresh();
+
+    }
+
+}
+
+
+function startAutoRefresh() {
+
+    stopAutoRefresh();
+
+
+    refreshTimer =
+        setInterval(
+            () => {
+
+                if (autoRefresh) {
+
+                    loadOrders();
+
+                }
+
+            },
+            20000
+        );
+
+}
+
+
+function stopAutoRefresh() {
+
+    if (refreshTimer) {
+
+        clearInterval(
+            refreshTimer
+        );
+
+        refreshTimer = null;
+
+    }
+
+}
+
+
+/* =====================================================
+   INITIALIZE
+===================================================== */
+
+document.addEventListener(
+    "DOMContentLoaded",
+    () => {
+
+        loadOrders();
+
+        startAutoRefresh();
+
+    }
+);
+
+</script>
+
+{% endblock %}

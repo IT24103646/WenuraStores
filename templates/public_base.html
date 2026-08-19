@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}WENURA STORES{% endblock %}</title>
+    <style>
+        :root { --ink: #173b35; --leaf: #236b4f; --mint: #e9f5e9; --sun: #f4b942; --paper: #fffdf8; }
+        * { box-sizing: border-box; }
+        body { margin: 0; color: var(--ink); background: var(--paper); font-family: Georgia, 'Times New Roman', serif; }
+        .public-nav { align-items: center; background: var(--ink); color: white; display: flex; gap: 26px; justify-content: space-between; padding: 18px 6vw; }
+        .public-brand { color: white; font-size: 1.35rem; font-weight: 800; letter-spacing: .12em; text-decoration: none; }
+        .public-links { display: flex; flex-wrap: wrap; gap: 18px; justify-content: flex-end; }
+        .public-links a { color: #f7fff5; font-family: Arial, sans-serif; font-size: .92rem; text-decoration: none; }
+        .public-links a:hover { color: var(--sun); }
+        .public-main { margin: 0 auto; max-width: 1120px; padding: 70px 6vw 90px; }
+        .eyebrow { color: var(--leaf); font-family: Arial, sans-serif; font-size: .78rem; font-weight: 800; letter-spacing: .16em; text-transform: uppercase; }
+        h1 { font-size: clamp(2.7rem, 7vw, 5.5rem); line-height: .98; margin: 12px 0 24px; max-width: 780px; }
+        h2 { font-size: clamp(1.7rem, 4vw, 3rem); margin: 0 0 18px; }
+        p, li { font-family: Arial, sans-serif; line-height: 1.7; }
+        .lead { font-size: 1.1rem; max-width: 680px; }
+        .public-grid { display: grid; gap: 20px; grid-template-columns: repeat(3, 1fr); margin-top: 36px; }
+        .public-card { background: white; border: 1px solid #dce9dc; border-radius: 8px; box-shadow: 0 12px 30px rgba(23, 59, 53, .08); padding: 26px; }
+        .public-card h3 { margin-top: 0; }
+        .public-form { display: grid; gap: 15px; max-width: 680px; }
+        .public-form input, .public-form textarea { border: 1px solid #c9daca; border-radius: 6px; font: 1rem Arial, sans-serif; padding: 13px; width: 100%; }
+        .public-form textarea { min-height: 150px; resize: vertical; }
+        .public-button { background: var(--leaf); border: 0; border-radius: 6px; color: white; cursor: pointer; font: 700 .95rem Arial, sans-serif; padding: 14px 20px; width: fit-content; }
+        .public-alert { background: #e9f5e9; border-left: 4px solid var(--leaf); font-family: Arial, sans-serif; padding: 14px; }
+        .public-alert.error { background: #fff0ed; border-color: #b9402e; }
+        .public-footer { background: #102e2a; color: #e7f3e3; padding: 30px 6vw; }
+        .public-footer p { margin: 4px 0; }
+        details { border-bottom: 1px solid #dce9dc; font-family: Arial, sans-serif; padding: 18px 0; }
+        summary { cursor: pointer; font-weight: 700; }
+        @media (max-width: 760px) { .public-nav { align-items: flex-start; flex-direction: column; } .public-links { justify-content: flex-start; } .public-grid { grid-template-columns: 1fr; } .public-main { padding-top: 46px; } }
+    </style>
+</head>
+<body>
+    <nav class="public-nav">
+        <a class="public-brand" href="{{ url_for('index') }}">WENURA STORES</a>
+        <div class="public-links">
+            <a href="{{ url_for('index') }}">Home</a>
+            <a href="{{ url_for('market_page') }}">Market</a>
+            <a href="{{ url_for('about_page') }}">About</a>
+            <a href="{{ url_for('services_page') }}">Services</a>
+            <a href="{{ url_for('contact_page') }}">Contact</a>
+            <a href="{{ url_for('faq_page') }}">FAQ</a>
+            <a href="{{ url_for('login_page') }}">Login</a>
+        </div>
+    </nav>
+    <main class="public-main">{% block content %}{% endblock %}</main>
+    <footer class="public-footer">
+        <strong>WENURA STORES</strong>
+        <p>Fresh and essential groceries for everyday life.</p>
+        <p>{{ config.ADDRESS }} · {{ config.PHONE }}</p>
+    </footer>
+</body>
+</html>

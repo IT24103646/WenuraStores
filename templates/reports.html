@@ -1,63 +1,1585 @@
-{% extends 'base.html' %}
-{% block title %}WENURA STORES | Reports{% endblock %}
-{% block page_title %}Reports{% endblock %}
-{% block content %}
-<div class="container-fluid">
-  <div class="panel">
-    <div class="row g-3 mb-3">
-      <div class="col-md-3"><label class="form-label">Start Date</label><input type="date" id="startDate" class="form-control"></div>
-      <div class="col-md-3"><label class="form-label">End Date</label><input type="date" id="endDate" class="form-control"></div>
-      <div class="col-md-3 align-self-end"><button class="btn btn-primary" id="customReportBtn">Generate Custom Report</button></div>
-    </div>
-    <div id="reportSummary" class="mb-3"></div>
-    <div class="table-responsive">
-      <table class="table table-striped"><thead><tr><th>Date</th><th>Bills</th><th>Sales</th><th>Discounts</th><th>Cash Collected</th></tr></thead><tbody id="reportsTableBody"></tbody></table>
-    </div>
-  </div>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Wenura Stores - Reports</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: Arial, Helvetica, sans-serif;
+            background: #f5f7fb;
+            color: #1f2937;
+        }
+
+        .page {
+            min-height: 100vh;
+        }
+
+        .topbar {
+            height: 70px;
+            background: #111827;
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 28px;
+            position: sticky;
+            top: 0;
+            z-index: 20;
+        }
+
+        .brand {
+            font-size: 22px;
+            font-weight: 800;
+        }
+
+        .brand span {
+            color: #60a5fa;
+        }
+
+        .top-actions {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .top-actions a {
+            color: white;
+            text-decoration: none;
+            padding: 9px 13px;
+            border-radius: 8px;
+            background: #1f2937;
+        }
+
+        .top-actions a:hover {
+            background: #374151;
+        }
+
+        .container {
+            width: min(1450px, 94%);
+            margin: 28px auto 50px;
+        }
+
+        .page-head {
+            display: flex;
+            justify-content: space-between;
+            gap: 20px;
+            align-items: flex-start;
+            margin-bottom: 22px;
+        }
+
+        .page-head h1 {
+            font-size: 30px;
+            margin-bottom: 6px;
+        }
+
+        .page-head p {
+            color: #6b7280;
+        }
+
+        .panel {
+            background: white;
+            border: 1px solid #e5e7eb;
+            border-radius: 16px;
+            box-shadow: 0 5px 20px rgba(15, 23, 42, .05);
+        }
+
+        .filters {
+            padding: 20px;
+            margin-bottom: 22px;
+        }
+
+        .filter-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr auto auto auto;
+            gap: 12px;
+            align-items: end;
+        }
+
+        .field label {
+            display: block;
+            font-size: 13px;
+            font-weight: 700;
+            margin-bottom: 7px;
+            color: #374151;
+        }
+
+        input,
+        select {
+            width: 100%;
+            height: 44px;
+            border: 1px solid #d1d5db;
+            border-radius: 9px;
+            padding: 0 12px;
+            font-size: 14px;
+            outline: none;
+            background: white;
+        }
+
+        input:focus,
+        select:focus {
+            border-color: #2563eb;
+        }
+
+        button {
+            border: 0;
+            cursor: pointer;
+            height: 44px;
+            padding: 0 17px;
+            border-radius: 9px;
+            font-weight: 700;
+            font-size: 14px;
+        }
+
+        .btn-primary {
+            background: #2563eb;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #1d4ed8;
+        }
+
+        .btn-secondary {
+            background: #e5e7eb;
+            color: #111827;
+        }
+
+        .btn-success {
+            background: #059669;
+            color: white;
+        }
+
+        .btn-danger {
+            background: #dc2626;
+            color: white;
+        }
+
+        .status {
+            display: none;
+            padding: 12px 15px;
+            margin-bottom: 18px;
+            border-radius: 9px;
+            font-size: 14px;
+        }
+
+        .status.show {
+            display: block;
+        }
+
+        .status.error {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .status.success {
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .summary-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 16px;
+            margin-bottom: 18px;
+        }
+
+        .metric {
+            padding: 20px;
+            min-height: 130px;
+        }
+
+        .metric-label {
+            color: #6b7280;
+            font-size: 13px;
+            font-weight: 700;
+            margin-bottom: 12px;
+        }
+
+        .metric-value {
+            font-size: 28px;
+            font-weight: 800;
+            color: #111827;
+        }
+
+        .metric-sub {
+            margin-top: 7px;
+            color: #6b7280;
+            font-size: 12px;
+        }
+
+        .metric.sales {
+            border-left: 5px solid #2563eb;
+        }
+
+        .metric.cogs {
+            border-left: 5px solid #f59e0b;
+        }
+
+        .metric.gross {
+            border-left: 5px solid #059669;
+        }
+
+        .metric.expenses {
+            border-left: 5px solid #dc2626;
+        }
+
+        .metric.net {
+            border-left: 5px solid #7c3aed;
+        }
+
+        .metric.bills {
+            border-left: 5px solid #0891b2;
+        }
+
+        .metric.discount {
+            border-left: 5px solid #db2777;
+        }
+
+        .metric.cash {
+            border-left: 5px solid #16a34a;
+        }
+
+        .charts {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 18px;
+            margin-bottom: 18px;
+        }
+
+        .chart-panel {
+            padding: 20px;
+            min-height: 350px;
+        }
+
+        .panel-title {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 18px;
+        }
+
+        .panel-title h2 {
+            font-size: 18px;
+        }
+
+        .panel-title span {
+            font-size: 12px;
+            color: #6b7280;
+        }
+
+        .chart-box {
+            position: relative;
+            height: 275px;
+        }
+
+        .table-panel {
+            padding: 20px;
+            margin-bottom: 18px;
+        }
+
+        .table-wrap {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 850px;
+        }
+
+        th,
+        td {
+            padding: 12px 10px;
+            border-bottom: 1px solid #eef0f3;
+            text-align: left;
+            white-space: nowrap;
+            font-size: 13px;
+        }
+
+        th {
+            background: #f9fafb;
+            color: #4b5563;
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: .03em;
+        }
+
+        tr:hover td {
+            background: #fafafa;
+        }
+
+        .positive {
+            color: #047857;
+            font-weight: 700;
+        }
+
+        .negative {
+            color: #b91c1c;
+            font-weight: 700;
+        }
+
+        .empty {
+            padding: 30px;
+            text-align: center;
+            color: #6b7280;
+        }
+
+        .report-meta {
+            padding: 14px 18px;
+            margin-bottom: 18px;
+            display: flex;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 10px;
+            color: #4b5563;
+            font-size: 13px;
+        }
+
+        .profit-box {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 16px;
+            margin-bottom: 18px;
+        }
+
+        .profit-item {
+            padding: 18px;
+        }
+
+        .profit-item h3 {
+            font-size: 13px;
+            color: #6b7280;
+            margin-bottom: 8px;
+        }
+
+        .profit-item strong {
+            font-size: 25px;
+        }
+
+        .search-row {
+            display: flex;
+            justify-content: space-between;
+            gap: 12px;
+            align-items: center;
+            margin-bottom: 14px;
+        }
+
+        .search-row input {
+            max-width: 350px;
+        }
+
+        .loading {
+            opacity: .65;
+            pointer-events: none;
+        }
+
+        @media (max-width: 1100px) {
+            .summary-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .charts {
+                grid-template-columns: 1fr;
+            }
+
+            .filter-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+
+        @media (max-width: 650px) {
+            .topbar {
+                padding: 0 15px;
+            }
+
+            .top-actions a:not(:first-child) {
+                display: none;
+            }
+
+            .container {
+                width: 94%;
+                margin-top: 18px;
+            }
+
+            .page-head {
+                display: block;
+            }
+
+            .summary-grid,
+            .profit-box {
+                grid-template-columns: 1fr;
+            }
+
+            .filter-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .metric-value {
+                font-size: 24px;
+            }
+        }
+    </style>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+
+<body>
+
+<div class="page">
+
+    <header class="topbar">
+        <div class="brand">
+            Wenura <span>Stores</span>
+        </div>
+
+        <div class="top-actions">
+            <a href="/dashboard">Dashboard</a>
+            <a href="/pos">POS</a>
+            <a href="/sales">Sales</a>
+            <a href="/logout">Logout</a>
+        </div>
+    </header>
+
+    <main class="container">
+
+        <div class="page-head">
+            <div>
+                <h1>Business Reports</h1>
+                <p>Sales, costs, expenses and profit analysis.</p>
+            </div>
+        </div>
+
+        <div id="status" class="status"></div>
+
+        <!-- FILTERS -->
+        <section class="panel filters">
+
+            <div class="filter-grid">
+
+                <div class="field">
+                    <label for="reportType">Report Type</label>
+                    <select id="reportType">
+                        <option value="daily">Today</option>
+                        <option value="monthly">This Month</option>
+                        <option value="custom">Custom Range</option>
+                    </select>
+                </div>
+
+                <div class="field">
+                    <label for="startDate">Start Date</label>
+                    <input type="date" id="startDate">
+                </div>
+
+                <div class="field">
+                    <label for="endDate">End Date</label>
+                    <input type="date" id="endDate">
+                </div>
+
+                <button class="btn-primary" id="generateBtn">
+                    Generate Report
+                </button>
+
+                <button class="btn-success" id="exportBtn">
+                    Export CSV
+                </button>
+
+            </div>
+
+        </section>
+
+        <!-- REPORT META -->
+        <div class="panel report-meta">
+            <span>
+                <strong>Period:</strong>
+                <span id="periodText">Loading...</span>
+            </span>
+
+            <span>
+                <strong>Report:</strong>
+                <span id="reportTypeText">Today</span>
+            </span>
+        </div>
+
+        <!-- SUMMARY -->
+        <section class="summary-grid">
+
+            <div class="panel metric sales">
+                <div class="metric-label">TOTAL SALES</div>
+                <div class="metric-value" id="totalSales">Rs. 0.00</div>
+                <div class="metric-sub">Revenue after discounts</div>
+            </div>
+
+            <div class="panel metric cogs">
+                <div class="metric-label">COGS</div>
+                <div class="metric-value" id="cogs">Rs. 0.00</div>
+                <div class="metric-sub">Cost of goods sold</div>
+            </div>
+
+            <div class="panel metric gross">
+                <div class="metric-label">GROSS PROFIT</div>
+                <div class="metric-value" id="grossProfit">Rs. 0.00</div>
+                <div class="metric-sub" id="grossMargin">Gross Margin: 0%</div>
+            </div>
+
+            <div class="panel metric expenses">
+                <div class="metric-label">EXPENSES</div>
+                <div class="metric-value" id="expenses">Rs. 0.00</div>
+                <div class="metric-sub">Operating expenses</div>
+            </div>
+
+            <div class="panel metric net">
+                <div class="metric-label">NET PROFIT</div>
+                <div class="metric-value" id="netProfit">Rs. 0.00</div>
+                <div class="metric-sub" id="netMargin">Net Margin: 0%</div>
+            </div>
+
+            <div class="panel metric bills">
+                <div class="metric-label">BILLS</div>
+                <div class="metric-value" id="bills">0</div>
+                <div class="metric-sub">Completed sales</div>
+            </div>
+
+            <div class="panel metric discount">
+                <div class="metric-label">DISCOUNTS</div>
+                <div class="metric-value" id="discounts">Rs. 0.00</div>
+                <div class="metric-sub">Discounts given</div>
+            </div>
+
+            <div class="panel metric cash">
+                <div class="metric-label">CASH COLLECTED</div>
+                <div class="metric-value" id="cashCollected">Rs. 0.00</div>
+                <div class="metric-sub">Cash received</div>
+            </div>
+
+        </section>
+
+        <!-- PROFIT BREAKDOWN -->
+        <section class="profit-box">
+
+            <div class="panel profit-item">
+                <h3>Sales Revenue</h3>
+                <strong id="profitSales">Rs. 0.00</strong>
+            </div>
+
+            <div class="panel profit-item">
+                <h3>Gross Profit</h3>
+                <strong id="profitGross">Rs. 0.00</strong>
+            </div>
+
+            <div class="panel profit-item">
+                <h3>Net Profit</h3>
+                <strong id="profitNet">Rs. 0.00</strong>
+            </div>
+
+        </section>
+
+        <!-- CHARTS -->
+        <section class="charts">
+
+            <div class="panel chart-panel">
+                <div class="panel-title">
+                    <h2>Sales Trend</h2>
+                    <span>Sales by day</span>
+                </div>
+
+                <div class="chart-box">
+                    <canvas id="salesChart"></canvas>
+                </div>
+            </div>
+
+            <div class="panel chart-panel">
+                <div class="panel-title">
+                    <h2>Expenses by Category</h2>
+                    <span>Expense distribution</span>
+                </div>
+
+                <div class="chart-box">
+                    <canvas id="expenseChart"></canvas>
+                </div>
+            </div>
+
+        </section>
+
+        <!-- SALES TABLE -->
+        <section class="panel table-panel">
+
+            <div class="panel-title">
+                <h2>Sales Transactions</h2>
+                <span id="salesCountText">0 transactions</span>
+            </div>
+
+            <div class="search-row">
+                <input
+                    type="search"
+                    id="salesSearch"
+                    placeholder="Search bill, payment method..."
+                >
+
+                <button class="btn-secondary" id="clearSearchBtn">
+                    Clear
+                </button>
+            </div>
+
+            <div class="table-wrap">
+
+                <table>
+                    <thead>
+                    <tr>
+                        <th>Bill</th>
+                        <th>Date</th>
+                        <th>Payment</th>
+                        <th>Subtotal</th>
+                        <th>Discount</th>
+                        <th>COGS</th>
+                        <th>Sales</th>
+                        <th>Gross Profit</th>
+                    </tr>
+                    </thead>
+
+                    <tbody id="salesTableBody">
+                    <tr>
+                        <td colspan="8" class="empty">
+                            Loading report...
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+
+            </div>
+
+        </section>
+
+        <!-- EXPENSE TABLE -->
+        <section class="panel table-panel">
+
+            <div class="panel-title">
+                <h2>Expense Details</h2>
+                <span id="expenseCountText">0 expenses</span>
+            </div>
+
+            <div class="table-wrap">
+
+                <table>
+                    <thead>
+                    <tr>
+                        <th>Date</th>
+                        <th>Category</th>
+                        <th>Description</th>
+                        <th>Amount</th>
+                    </tr>
+                    </thead>
+
+                    <tbody id="expenseTableBody">
+                    <tr>
+                        <td colspan="4" class="empty">
+                            Loading report...
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+
+            </div>
+
+        </section>
+
+    </main>
 </div>
-{% endblock %}
-{% block scripts %}
+
 <script>
-async function loadDailyReport() {
-  const response = await fetch('/api/reports?type=daily');
-  const data = await response.json();
-  const rows = Array.isArray(data) ? data : [data];
-  renderReport(rows);
-}
+    let currentReport = null;
+    let salesChart = null;
+    let expenseChart = null;
 
-async function loadCustomReport() {
-  const start = document.getElementById('startDate').value;
-  const end = document.getElementById('endDate').value;
-  if (!start || !end) return alert('Please choose both dates.');
-  const response = await fetch(`/api/reports?type=custom&start_date=${start}&end_date=${end}`);
-  const data = await response.json();
-  if (!response.ok) { alert(data.message); return; }
-  renderReport(data.sales || [], data);
-}
+    const money = value => {
+        const number = Number(value || 0);
 
-function renderReport(rows, summary = null) {
-  const tbody = document.getElementById('reportsTableBody');
-  tbody.innerHTML = rows.map(row => `
-    <tr>
-      <td>${row.sale_date || row.period || row.sale_datetime || 'N/A'}</td>
-      <td>${row.bills || 0}</td>
-      <td>Rs. ${Number(row.total_sales || row.total || 0).toFixed(2)}</td>
-      <td>Rs. ${Number(row.discounts || row.discount_amount || 0).toFixed(2)}</td>
-      <td>Rs. ${Number(row.cash_received || row.cash_collected || 0).toFixed(2)}</td>
-    </tr>
-  `).join('');
-  if (summary) {
-    document.getElementById('reportSummary').innerHTML = `
-      <div class="alert alert-info">
-        Total Sales: Rs. ${Number(summary.total_sales || 0).toFixed(2)} | Bills: ${summary.bills || 0} | Discounts: Rs. ${Number(summary.discounts || 0).toFixed(2)} | Cash Collected: Rs. ${Number(summary.cash_collected || 0).toFixed(2)}
-      </div>
-    `;
-  } else {
-    document.getElementById('reportSummary').innerHTML = '';
-  }
-}
+        return "Rs. " + number.toLocaleString(
+            "en-LK",
+            {
+                minimumFractionDigits: 2,
+                maximumFractionDigits: 2
+            }
+        );
+    };
 
-document.getElementById('customReportBtn').addEventListener('click', loadCustomReport);
-loadDailyReport();
+    const number = value => {
+        return Number(value || 0).toLocaleString(
+            "en-LK"
+        );
+    };
+
+    function showStatus(message, type = "success") {
+
+        const el = document.getElementById("status");
+
+        el.textContent = message;
+        el.className = "status show " + type;
+
+        setTimeout(() => {
+            el.className = "status";
+        }, 3500);
+    }
+
+    function todayString() {
+
+        const d = new Date();
+
+        const year = d.getFullYear();
+        const month = String(
+            d.getMonth() + 1
+        ).padStart(2, "0");
+
+        const day = String(
+            d.getDate()
+        ).padStart(2, "0");
+
+        return `${year}-${month}-${day}`;
+    }
+
+    function setDefaultDates() {
+
+        const today = todayString();
+
+        document.getElementById(
+            "startDate"
+        ).value = today;
+
+        document.getElementById(
+            "endDate"
+        ).value = today;
+    }
+
+    function updateDateInputs() {
+
+        const type =
+            document.getElementById(
+                "reportType"
+            ).value;
+
+        const start =
+            document.getElementById(
+                "startDate"
+            );
+
+        const end =
+            document.getElementById(
+                "endDate"
+            );
+
+        if (type === "custom") {
+
+            start.disabled = false;
+            end.disabled = false;
+
+        } else {
+
+            start.disabled = true;
+            end.disabled = true;
+        }
+    }
+
+    async function loadReport() {
+
+        const btn =
+            document.getElementById(
+                "generateBtn"
+            );
+
+        const type =
+            document.getElementById(
+                "reportType"
+            ).value;
+
+        const start =
+            document.getElementById(
+                "startDate"
+            ).value;
+
+        const end =
+            document.getElementById(
+                "endDate"
+            ).value;
+
+        if (
+            type === "custom" &&
+            (!start || !end)
+        ) {
+
+            showStatus(
+                "Please select both start and end dates.",
+                "error"
+            );
+
+            return;
+        }
+
+        if (
+            type === "custom" &&
+            start > end
+        ) {
+
+            showStatus(
+                "Start date cannot be after end date.",
+                "error"
+            );
+
+            return;
+        }
+
+        btn.disabled = true;
+        btn.textContent = "Loading...";
+
+        document.body.classList.add(
+            "loading"
+        );
+
+        try {
+
+            let url =
+                `/api/reports?type=${encodeURIComponent(type)}`;
+
+            if (type === "custom") {
+
+                url +=
+                    `&start_date=${encodeURIComponent(start)}` +
+                    `&end_date=${encodeURIComponent(end)}`;
+            }
+
+            const response =
+                await fetch(url, {
+                    credentials: "same-origin"
+                });
+
+            const data =
+                await response.json();
+
+            if (
+                !response.ok ||
+                !data.ok
+            ) {
+
+                throw new Error(
+                    data.message ||
+                    "Unable to load report."
+                );
+            }
+
+            currentReport = data;
+
+            renderReport(data);
+
+            showStatus(
+                "Report generated successfully."
+            );
+
+        } catch (error) {
+
+            console.error(error);
+
+            showStatus(
+                error.message ||
+                "Something went wrong while loading the report.",
+                "error"
+            );
+
+        } finally {
+
+            btn.disabled = false;
+            btn.textContent = "Generate Report";
+
+            document.body.classList.remove(
+                "loading"
+            );
+        }
+    }
+
+    function renderReport(data) {
+
+        document.getElementById(
+            "totalSales"
+        ).textContent = money(
+            data.total_sales
+        );
+
+        document.getElementById(
+            "cogs"
+        ).textContent = money(
+            data.cogs
+        );
+
+        document.getElementById(
+            "grossProfit"
+        ).textContent = money(
+            data.gross_profit
+        );
+
+        document.getElementById(
+            "expenses"
+        ).textContent = money(
+            data.expenses
+        );
+
+        document.getElementById(
+            "netProfit"
+        ).textContent = money(
+            data.net_profit
+        );
+
+        document.getElementById(
+            "bills"
+        ).textContent = number(
+            data.bills
+        );
+
+        document.getElementById(
+            "discounts"
+        ).textContent = money(
+            data.discounts
+        );
+
+        document.getElementById(
+            "cashCollected"
+        ).textContent = money(
+            data.cash_collected
+        );
+
+        document.getElementById(
+            "grossMargin"
+        ).textContent =
+            "Gross Margin: " +
+            Number(
+                data.gross_margin || 0
+            ).toFixed(2) +
+            "%";
+
+        document.getElementById(
+            "netMargin"
+        ).textContent =
+            "Net Margin: " +
+            Number(
+                data.net_margin || 0
+            ).toFixed(2) +
+            "%";
+
+        document.getElementById(
+            "profitSales"
+        ).textContent = money(
+            data.total_sales
+        );
+
+        document.getElementById(
+            "profitGross"
+        ).textContent = money(
+            data.gross_profit
+        );
+
+        document.getElementById(
+            "profitNet"
+        ).textContent = money(
+            data.net_profit
+        );
+
+        document.getElementById(
+            "periodText"
+        ).textContent =
+            `${data.start_date} → ${data.end_date}`;
+
+        const typeLabels = {
+            daily: "Today",
+            monthly: "This Month",
+            custom: "Custom Range"
+        };
+
+        document.getElementById(
+            "reportTypeText"
+        ).textContent =
+            typeLabels[data.report_type] ||
+            data.report_type;
+
+        renderSalesTable(
+            data.sales || []
+        );
+
+        renderExpenseTable(
+            data.expense_rows || []
+        );
+
+        renderSalesChart(
+            data.daily_sales || []
+        );
+
+        renderExpenseChart(
+            data.expense_categories || []
+        );
+    }
+
+    function renderSalesTable(rows) {
+
+        const tbody =
+            document.getElementById(
+                "salesTableBody"
+            );
+
+        const search =
+            document.getElementById(
+                "salesSearch"
+            ).value
+            .trim()
+            .toLowerCase();
+
+        const filtered = rows.filter(
+            row => {
+
+                const text =
+                    `${row.bill_number || ""} ` +
+                    `${row.payment_method || ""} ` +
+                    `${row.sale_datetime || ""}`;
+
+                return text
+                    .toLowerCase()
+                    .includes(search);
+            }
+        );
+
+        document.getElementById(
+            "salesCountText"
+        ).textContent =
+            `${filtered.length} transaction${filtered.length === 1 ? "" : "s"}`;
+
+        if (!filtered.length) {
+
+            tbody.innerHTML = `
+                <tr>
+                    <td colspan="8" class="empty">
+                        No sales transactions found.
+                    </td>
+                </tr>
+            `;
+
+            return;
+        }
+
+        tbody.innerHTML =
+            filtered.map(
+                row => {
+
+                    const gp =
+                        Number(
+                            row.gross_profit || 0
+                        );
+
+                    const gpClass =
+                        gp >= 0
+                            ? "positive"
+                            : "negative";
+
+                    return `
+                        <tr>
+                            <td>
+                                <strong>
+                                    ${escapeHtml(
+                                        row.bill_number || "-"
+                                    )}
+                                </strong>
+                            </td>
+
+                            <td>
+                                ${escapeHtml(
+                                    row.sale_datetime || "-"
+                                )}
+                            </td>
+
+                            <td>
+                                ${escapeHtml(
+                                    row.payment_method || "-"
+                                )}
+                            </td>
+
+                            <td>
+                                ${money(
+                                    row.subtotal
+                                )}
+                            </td>
+
+                            <td>
+                                ${money(
+                                    row.discount_amount
+                                )}
+                            </td>
+
+                            <td>
+                                ${money(
+                                    row.cogs
+                                )}
+                            </td>
+
+                            <td>
+                                <strong>
+                                    ${money(
+                                        row.total
+                                    )}
+                                </strong>
+                            </td>
+
+                            <td class="${gpClass}">
+                                ${money(gp)}
+                            </td>
+                        </tr>
+                    `;
+                }
+            ).join("");
+    }
+
+    function renderExpenseTable(rows) {
+
+        const tbody =
+            document.getElementById(
+                "expenseTableBody"
+            );
+
+        document.getElementById(
+            "expenseCountText"
+        ).textContent =
+            `${rows.length} expense${rows.length === 1 ? "" : "s"}`;
+
+        if (!rows.length) {
+
+            tbody.innerHTML = `
+                <tr>
+                    <td colspan="4" class="empty">
+                        No expenses found for this period.
+                    </td>
+                </tr>
+            `;
+
+            return;
+        }
+
+        tbody.innerHTML =
+            rows.map(
+                row => `
+                    <tr>
+                        <td>
+                            ${escapeHtml(
+                                row.expense_date || "-"
+                            )}
+                        </td>
+
+                        <td>
+                            <strong>
+                                ${escapeHtml(
+                                    row.category || "Other"
+                                )}
+                            </strong>
+                        </td>
+
+                        <td>
+                            ${escapeHtml(
+                                row.description || "-"
+                            )}
+                        </td>
+
+                        <td class="negative">
+                            ${money(
+                                row.amount
+                            )}
+                        </td>
+                    </tr>
+                `
+            ).join("");
+    }
+
+    function renderSalesChart(rows) {
+
+        const canvas =
+            document.getElementById(
+                "salesChart"
+            );
+
+        if (salesChart) {
+            salesChart.destroy();
+        }
+
+        salesChart = new Chart(
+            canvas,
+            {
+                type: "line",
+
+                data: {
+
+                    labels: rows.map(
+                        row => row.date
+                    ),
+
+                    datasets: [
+                        {
+                            label: "Sales",
+                            data: rows.map(
+                                row => row.sales
+                            ),
+                            borderWidth: 3,
+                            tension: .3,
+                            fill: false
+                        }
+                    ]
+                },
+
+                options: {
+
+                    responsive: true,
+
+                    maintainAspectRatio: false,
+
+                    plugins: {
+                        legend: {
+                            display: true
+                        }
+                    },
+
+                    scales: {
+
+                        y: {
+                            beginAtZero: true,
+
+                            ticks: {
+                                callback: value =>
+                                    "Rs. " +
+                                    Number(
+                                        value
+                                    ).toLocaleString()
+                            }
+                        }
+                    }
+                }
+            }
+        );
+    }
+
+    function renderExpenseChart(rows) {
+
+        const canvas =
+            document.getElementById(
+                "expenseChart"
+            );
+
+        if (expenseChart) {
+            expenseChart.destroy();
+        }
+
+        expenseChart = new Chart(
+            canvas,
+            {
+                type: "doughnut",
+
+                data: {
+
+                    labels: rows.map(
+                        row => row.category
+                    ),
+
+                    datasets: [
+                        {
+                            data: rows.map(
+                                row => row.amount
+                            ),
+                            borderWidth: 1
+                        }
+                    ]
+                },
+
+                options: {
+
+                    responsive: true,
+
+                    maintainAspectRatio: false,
+
+                    plugins: {
+                        legend: {
+                            position: "bottom"
+                        },
+
+                        tooltip: {
+
+                            callbacks: {
+
+                                label: context => {
+
+                                    return (
+                                        context.label +
+                                        ": " +
+                                        money(
+                                            context.raw
+                                        )
+                                    );
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        );
+    }
+
+    function escapeHtml(value) {
+
+        return String(value ?? "")
+            .replaceAll("&", "&amp;")
+            .replaceAll("<", "&lt;")
+            .replaceAll(">", "&gt;")
+            .replaceAll('"', "&quot;")
+            .replaceAll("'", "&#039;");
+    }
+
+    function exportCSV() {
+
+        if (!currentReport) {
+
+            showStatus(
+                "Generate a report before exporting.",
+                "error"
+            );
+
+            return;
+        }
+
+        const rows =
+            currentReport.sales || [];
+
+        const expenses =
+            currentReport.expense_rows || [];
+
+        const lines = [];
+
+        lines.push(
+            "Wenura Stores - Financial Report"
+        );
+
+        lines.push(
+            `Period,${currentReport.start_date},${currentReport.end_date}`
+        );
+
+        lines.push("");
+
+        lines.push(
+            "Financial Summary"
+        );
+
+        lines.push(
+            `Total Sales,${currentReport.total_sales}`
+        );
+
+        lines.push(
+            `COGS,${currentReport.cogs}`
+        );
+
+        lines.push(
+            `Gross Profit,${currentReport.gross_profit}`
+        );
+
+        lines.push(
+            `Expenses,${currentReport.expenses}`
+        );
+
+        lines.push(
+            `Net Profit,${currentReport.net_profit}`
+        );
+
+        lines.push(
+            `Gross Margin,${currentReport.gross_margin}%`
+        );
+
+        lines.push(
+            `Net Margin,${currentReport.net_margin}%`
+        );
+
+        lines.push("");
+
+        lines.push(
+            "Sales Transactions"
+        );
+
+        lines.push(
+            [
+                "Bill",
+                "Date",
+                "Payment Method",
+                "Subtotal",
+                "Discount",
+                "COGS",
+                "Sales",
+                "Gross Profit"
+            ].join(",")
+        );
+
+        rows.forEach(row => {
+
+            lines.push(
+                [
+                    csv(row.bill_number),
+                    csv(row.sale_datetime),
+                    csv(row.payment_method),
+                    row.subtotal || 0,
+                    row.discount_amount || 0,
+                    row.cogs || 0,
+                    row.total || 0,
+                    row.gross_profit || 0
+                ].join(",")
+            );
+        });
+
+        lines.push("");
+
+        lines.push(
+            "Expenses"
+        );
+
+        lines.push(
+            [
+                "Date",
+                "Category",
+                "Description",
+                "Amount"
+            ].join(",")
+        );
+
+        expenses.forEach(row => {
+
+            lines.push(
+                [
+                    csv(row.expense_date),
+                    csv(row.category),
+                    csv(row.description),
+                    row.amount || 0
+                ].join(",")
+            );
+        });
+
+        const blob =
+            new Blob(
+                [
+                    "\ufeff" +
+                    lines.join("\n")
+                ],
+                {
+                    type:
+                        "text/csv;charset=utf-8;"
+                }
+            );
+
+        const url =
+            URL.createObjectURL(blob);
+
+        const a =
+            document.createElement("a");
+
+        a.href = url;
+
+        a.download =
+            `wenura-financial-report-${currentReport.start_date}-${currentReport.end_date}.csv`;
+
+        document.body.appendChild(a);
+
+        a.click();
+
+        a.remove();
+
+        URL.revokeObjectURL(url);
+
+        showStatus(
+            "CSV report exported successfully."
+        );
+    }
+
+    function csv(value) {
+
+        const text =
+            String(value ?? "");
+
+        if (
+            text.includes(",") ||
+            text.includes('"') ||
+            text.includes("\n")
+        ) {
+
+            return '"' +
+                text.replaceAll(
+                    '"',
+                    '""'
+                ) +
+                '"';
+        }
+
+        return text;
+    }
+
+    document
+        .getElementById("reportType")
+        .addEventListener(
+            "change",
+            updateDateInputs
+        );
+
+    document
+        .getElementById("generateBtn")
+        .addEventListener(
+            "click",
+            loadReport
+        );
+
+    document
+        .getElementById("exportBtn")
+        .addEventListener(
+            "click",
+            exportCSV
+        );
+
+    document
+        .getElementById("salesSearch")
+        .addEventListener(
+            "input",
+            () => {
+
+                if (currentReport) {
+
+                    renderSalesTable(
+                        currentReport.sales || []
+                    );
+                }
+            }
+        );
+
+    document
+        .getElementById("clearSearchBtn")
+        .addEventListener(
+            "click",
+            () => {
+
+                document.getElementById(
+                    "salesSearch"
+                ).value = "";
+
+                if (currentReport) {
+
+                    renderSalesTable(
+                        currentReport.sales || []
+                    );
+                }
+            }
+        );
+
+    setDefaultDates();
+    updateDateInputs();
+    loadReport();
 </script>
-{% endblock %}
+
+</body>
+</html>

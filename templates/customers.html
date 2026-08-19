@@ -50,14 +50,14 @@ async function loadCustomers(query='') {
     </tr>
   `).join('');
   document.querySelectorAll('.edit-customer').forEach(button => {
-    button.addEventListener('click', () => openEditCustomer(Number(button.dataset.id)));
+    button.addEventListener('click', () => openEditCustomer(button.dataset.id));
   });
 }
 
 async function openEditCustomer(id) {
   const response = await fetch(`/api/customers?q=${encodeURIComponent('')}`);
   const rows = await response.json();
-  const customer = rows.find(row => Number(row.customer_id) === Number(id));
+  const customer = rows.find(row => String(row.customer_id) === String(id));
   if (!customer) return;
   document.getElementById('customer_id').value = customer.customer_id;
   document.getElementById('customer_name').value = customer.name;

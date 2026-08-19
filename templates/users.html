@@ -1,27 +1,712 @@
 {% extends 'base.html' %}
-{% block title %}WENURA STORES | Users{% endblock %}
-{% block page_title %}Users{% endblock %}
-{% block content %}
-<div class="container-fluid">
-  <div class="panel">
-    <div class="table-responsive">
-      <table class="table table-striped">
-        <thead><tr><th>Username</th><th>Name</th><th>Role</th><th>Email</th></tr></thead>
-        <tbody id="usersTableBody"></tbody>
-      </table>
-    </div>
-  </div>
-</div>
+
+{% block title %}
+WENURA STORES | Users
 {% endblock %}
+
+{% block page_title %}
+Users
+{% endblock %}
+
+
+{% block content %}
+
+<div class="container-fluid">
+
+
+    <!-- =========================
+         HEADER
+    ========================= -->
+
+    <div class="panel mb-4">
+
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
+
+            <div>
+
+                <h4 class="mb-1">
+                    User Management
+                </h4>
+
+                <p class="text-muted mb-0">
+                    View system users and their access roles.
+                </p>
+
+            </div>
+
+
+            <button
+                type="button"
+                class="btn btn-outline-secondary"
+                onclick="loadUsers()"
+            >
+                ↻ Refresh
+            </button>
+
+        </div>
+
+    </div>
+
+
+
+    <!-- =========================
+         SEARCH
+    ========================= -->
+
+    <div class="panel mb-4">
+
+        <div class="row g-3">
+
+
+            <div class="col-md-8">
+
+                <label class="form-label">
+                    Search Users
+                </label>
+
+                <input
+                    id="userSearch"
+                    type="text"
+                    class="form-control"
+                    placeholder="Search username, name, email or role..."
+                >
+
+            </div>
+
+
+            <div class="col-md-4">
+
+                <label class="form-label">
+                    Role
+                </label>
+
+                <select
+                    id="roleFilter"
+                    class="form-select"
+                >
+
+                    <option value="all">
+                        All Roles
+                    </option>
+
+                    <option value="ADMIN">
+                        Admin
+                    </option>
+
+                    <option value="CASHIER">
+                        Cashier
+                    </option>
+
+                    <option value="MANAGER">
+                        Manager
+                    </option>
+
+                    <option value="STAFF">
+                        Staff
+                    </option>
+
+                </select>
+
+            </div>
+
+
+        </div>
+
+    </div>
+
+
+
+    <!-- =========================
+         SUMMARY
+    ========================= -->
+
+    <div class="row g-3 mb-4">
+
+
+        <div class="col-md-4">
+
+            <div class="panel">
+
+                <div class="text-muted">
+                    Total Users
+                </div>
+
+                <h3
+                    id="totalUsers"
+                    class="mb-0"
+                >
+                    0
+                </h3>
+
+            </div>
+
+        </div>
+
+
+        <div class="col-md-4">
+
+            <div class="panel">
+
+                <div class="text-muted">
+                    Admins
+                </div>
+
+                <h3
+                    id="adminUsers"
+                    class="mb-0"
+                >
+                    0
+                </h3>
+
+            </div>
+
+        </div>
+
+
+        <div class="col-md-4">
+
+            <div class="panel">
+
+                <div class="text-muted">
+                    Cashiers
+                </div>
+
+                <h3
+                    id="cashierUsers"
+                    class="mb-0"
+                >
+                    0
+                </h3>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+
+    <!-- =========================
+         USERS TABLE
+    ========================= -->
+
+    <div class="panel">
+
+        <div class="table-responsive">
+
+            <table class="table table-striped table-hover align-middle">
+
+                <thead>
+
+                    <tr>
+
+                        <th>
+                            Username
+                        </th>
+
+                        <th>
+                            Name
+                        </th>
+
+                        <th>
+                            Role
+                        </th>
+
+                        <th>
+                            Email
+                        </th>
+
+                    </tr>
+
+                </thead>
+
+
+                <tbody id="usersTableBody">
+
+                    <tr>
+
+                        <td
+                            colspan="4"
+                            class="text-center"
+                        >
+                            Loading users...
+                        </td>
+
+                    </tr>
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}
+
+
+
 {% block scripts %}
+
 <script>
-async function loadUsers() {
-  const response = await fetch('/api/users');
-  const data = await response.json();
-  document.getElementById('usersTableBody').innerHTML = data.map(user => `
-    <tr><td>${user.username}</td><td>${user.full_name}</td><td>${user.role}</td><td>${user.email || '-'}</td></tr>
-  `).join('');
-}
-loadUsers();
+
+    /* =========================================
+       USER DATA
+    ========================================= */
+
+    let allUsers = [];
+
+
+
+    /* =========================================
+       LOAD USERS
+    ========================================= */
+
+    async function loadUsers() {
+
+        const tbody =
+            document.getElementById(
+                "usersTableBody"
+            );
+
+
+        tbody.innerHTML = `
+            <tr>
+                <td
+                    colspan="4"
+                    class="text-center"
+                >
+                    Loading users...
+                </td>
+            </tr>
+        `;
+
+
+        try {
+
+            const response =
+                await fetch(
+                    "/api/users"
+                );
+
+
+            const data =
+                await response.json();
+
+
+            if (!response.ok) {
+
+                throw new Error(
+                    data.message
+                    ||
+                    "Unable to load users."
+                );
+
+            }
+
+
+            allUsers =
+                Array.isArray(data)
+                    ? data
+                    : (
+                        data.users
+                        ||
+                        []
+                    );
+
+
+            updateSummary(
+                allUsers
+            );
+
+
+            applyUserFilters();
+
+
+        } catch (error) {
+
+            console.error(
+                error
+            );
+
+
+            tbody.innerHTML = `
+                <tr>
+                    <td
+                        colspan="4"
+                        class="text-center text-danger"
+                    >
+                        ${escapeHtml(
+                            error.message
+                        )}
+                    </td>
+                </tr>
+            `;
+
+        }
+
+    }
+
+
+
+    /* =========================================
+       RENDER USERS
+    ========================================= */
+
+    function renderUsers(
+        users
+    ) {
+
+        const tbody =
+            document.getElementById(
+                "usersTableBody"
+            );
+
+
+        if (!users.length) {
+
+            tbody.innerHTML = `
+                <tr>
+                    <td
+                        colspan="4"
+                        class="text-center text-muted"
+                    >
+                        No users found.
+                    </td>
+                </tr>
+            `;
+
+            return;
+
+        }
+
+
+        tbody.innerHTML =
+            users.map(
+                user => {
+
+                    const role =
+                        String(
+                            user.role
+                            ||
+                            "USER"
+                        ).toUpperCase();
+
+
+                    let badge =
+                        "bg-secondary";
+
+
+                    if (
+                        role === "ADMIN"
+                    ) {
+
+                        badge =
+                            "bg-danger";
+
+                    } else if (
+                        role === "CASHIER"
+                    ) {
+
+                        badge =
+                            "bg-primary";
+
+                    } else if (
+                        role === "MANAGER"
+                    ) {
+
+                        badge =
+                            "bg-warning text-dark";
+
+                    } else if (
+                        role === "STAFF"
+                    ) {
+
+                        badge =
+                            "bg-success";
+
+                    }
+
+
+                    return `
+
+                        <tr>
+
+                            <td>
+
+                                <strong>
+                                    ${escapeHtml(
+                                        user.username
+                                        || ""
+                                    )}
+                                </strong>
+
+                            </td>
+
+
+                            <td>
+
+                                ${escapeHtml(
+                                    user.full_name
+                                    || "-"
+                                )}
+
+                            </td>
+
+
+                            <td>
+
+                                <span
+                                    class="badge ${badge}"
+                                >
+                                    ${escapeHtml(
+                                        role
+                                    )}
+                                </span>
+
+                            </td>
+
+
+                            <td>
+
+                                ${escapeHtml(
+                                    user.email
+                                    || "-"
+                                )}
+
+                            </td>
+
+                        </tr>
+
+                    `;
+
+                }
+            ).join("");
+
+    }
+
+
+
+    /* =========================================
+       SUMMARY
+    ========================================= */
+
+    function updateSummary(
+        users
+    ) {
+
+        const total =
+            users.length;
+
+
+        const admins =
+            users.filter(
+                user =>
+                    String(
+                        user.role
+                        || ""
+                    ).toUpperCase()
+                    ===
+                    "ADMIN"
+            ).length;
+
+
+        const cashiers =
+            users.filter(
+                user =>
+                    String(
+                        user.role
+                        || ""
+                    ).toUpperCase()
+                    ===
+                    "CASHIER"
+            ).length;
+
+
+        document.getElementById(
+            "totalUsers"
+        ).textContent =
+            total;
+
+
+        document.getElementById(
+            "adminUsers"
+        ).textContent =
+            admins;
+
+
+        document.getElementById(
+            "cashierUsers"
+        ).textContent =
+            cashiers;
+
+    }
+
+
+
+    /* =========================================
+       FILTER USERS
+    ========================================= */
+
+    function applyUserFilters() {
+
+        const search =
+            document.getElementById(
+                "userSearch"
+            )
+            .value
+            .trim()
+            .toLowerCase();
+
+
+        const selectedRole =
+            document.getElementById(
+                "roleFilter"
+            ).value
+            .toUpperCase();
+
+
+        const filtered =
+            allUsers.filter(
+                user => {
+
+                    const username =
+                        String(
+                            user.username
+                            || ""
+                        ).toLowerCase();
+
+
+                    const name =
+                        String(
+                            user.full_name
+                            || ""
+                        ).toLowerCase();
+
+
+                    const email =
+                        String(
+                            user.email
+                            || ""
+                        ).toLowerCase();
+
+
+                    const role =
+                        String(
+                            user.role
+                            || ""
+                        ).toUpperCase();
+
+
+                    const matchesSearch =
+                        !search
+                        ||
+                        username.includes(
+                            search
+                        )
+                        ||
+                        name.includes(
+                            search
+                        )
+                        ||
+                        email.includes(
+                            search
+                        )
+                        ||
+                        role.toLowerCase().includes(
+                            search
+                        );
+
+
+                    const matchesRole =
+                        selectedRole === "ALL"
+                        ||
+                        role === selectedRole;
+
+
+                    return (
+                        matchesSearch
+                        &&
+                        matchesRole
+                    );
+
+                }
+            );
+
+
+        renderUsers(
+            filtered
+        );
+
+    }
+
+
+
+    /* =========================================
+       EVENTS
+    ========================================= */
+
+    document.getElementById(
+        "userSearch"
+    ).addEventListener(
+        "input",
+        applyUserFilters
+    );
+
+
+    document.getElementById(
+        "roleFilter"
+    ).addEventListener(
+        "change",
+        applyUserFilters
+    );
+
+
+
+    /* =========================================
+       ESCAPE HTML
+    ========================================= */
+
+    function escapeHtml(
+        value
+    ) {
+
+        return String(
+            value ?? ""
+        )
+        .replace(
+            /&/g,
+            "&amp;"
+        )
+        .replace(
+            /</g,
+            "&lt;"
+        )
+        .replace(
+            />/g,
+            "&gt;"
+        )
+        .replace(
+            /"/g,
+            "&quot;"
+        )
+        .replace(
+            /'/g,
+            "&#039;"
+        );
+
+    }
+
+
+
+    /* =========================================
+       START
+    ========================================= */
+
+    loadUsers();
+
 </script>
+
 {% endblock %}

@@ -1,0 +1,683 @@
+{% extends 'base.html' %}
+
+{% block title %}
+WENURA STORES | Payment History
+{% endblock %}
+
+{% block page_title %}
+Payment History
+{% endblock %}
+
+
+{% block content %}
+
+<div class="container-fluid">
+
+    <div class="panel">
+
+        <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+
+            <div>
+
+                <h5 class="mb-1">
+                    Payment History
+                </h5>
+
+                <small class="text-muted">
+                    View all completed payments and transactions.
+                </small>
+
+            </div>
+
+
+            <div class="d-flex gap-2">
+
+                <button
+                    type="button"
+                    class="btn btn-outline-primary"
+                    onclick="loadPayments()"
+                >
+                    Refresh
+                </button>
+
+
+                <a
+                    href="/api/sales/export-csv"
+                    class="btn btn-success"
+                >
+                    Export CSV
+                </a>
+
+            </div>
+
+        </div>
+
+
+        <!-- SEARCH -->
+
+        <div class="row g-3 mb-4">
+
+            <div class="col-md-6">
+
+                <input
+                    id="paymentSearch"
+                    type="text"
+                    class="form-control"
+                    placeholder="Search bill number..."
+                >
+
+            </div>
+
+
+            <div class="col-md-3">
+
+                <select
+                    id="paymentMethodFilter"
+                    class="form-select"
+                >
+
+                    <option value="">
+                        All Payment Methods
+                    </option>
+
+                    <option value="CASH">
+                        Cash
+                    </option>
+
+                    <option value="CARD">
+                        Card
+                    </option>
+
+                    <option value="ONLINE">
+                        Online
+                    </option>
+
+                </select>
+
+            </div>
+
+
+            <div class="col-md-3">
+
+                <input
+                    id="paymentDateFilter"
+                    type="date"
+                    class="form-control"
+                >
+
+            </div>
+
+        </div>
+
+
+        <!-- SUMMARY -->
+
+        <div class="row g-3 mb-4">
+
+            <div class="col-md-4">
+
+                <div class="stat-card">
+
+                    <span>
+                        Total Payments
+                    </span>
+
+                    <h3 id="totalPayments">
+                        0
+                    </h3>
+
+                </div>
+
+            </div>
+
+
+            <div class="col-md-4">
+
+                <div class="stat-card">
+
+                    <span>
+                        Total Amount
+                    </span>
+
+                    <h3 id="totalAmount">
+                        Rs. 0.00
+                    </h3>
+
+                </div>
+
+            </div>
+
+
+            <div class="col-md-4">
+
+                <div class="stat-card">
+
+                    <span>
+                        Cash Collected
+                    </span>
+
+                    <h3 id="cashCollected">
+                        Rs. 0.00
+                    </h3>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- TABLE -->
+
+        <div class="table-responsive">
+
+            <table class="table table-striped table-hover align-middle">
+
+                <thead>
+
+                    <tr>
+
+                        <th>
+                            Bill
+                        </th>
+
+                        <th>
+                            Amount
+                        </th>
+
+                        <th>
+                            Cash Received
+                        </th>
+
+                        <th>
+                            Change
+                        </th>
+
+                        <th>
+                            Payment Method
+                        </th>
+
+                        <th>
+                            Date
+                        </th>
+
+                        <th>
+                            Receipt
+                        </th>
+
+                    </tr>
+
+                </thead>
+
+
+                <tbody id="paymentTableBody">
+
+                    <tr>
+
+                        <td
+                            colspan="7"
+                            class="text-center py-4"
+                        >
+                            Loading payments...
+                        </td>
+
+                    </tr>
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}
+
+
+
+{% block scripts %}
+
+<script>
+
+let allPayments = [];
+
+
+
+function escapeHtml(value) {
+
+    return String(value ?? '')
+
+        .replaceAll('&', '&amp;')
+
+        .replaceAll('<', '&lt;')
+
+        .replaceAll('>', '&gt;')
+
+        .replaceAll('"', '&quot;')
+
+        .replaceAll("'", '&#039;');
+
+}
+
+
+
+function money(value) {
+
+    return Number(
+        value || 0
+    ).toLocaleString(
+        'en-LK',
+        {
+            minimumFractionDigits: 2,
+            maximumFractionDigits: 2
+        }
+    );
+
+}
+
+
+
+async function loadPayments() {
+
+    const tbody =
+        document.getElementById(
+            'paymentTableBody'
+        );
+
+
+    tbody.innerHTML = `
+
+        <tr>
+
+            <td
+                colspan="7"
+                class="text-center py-4"
+            >
+                Loading payments...
+            </td>
+
+        </tr>
+
+    `;
+
+
+    try {
+
+        const response =
+            await fetch(
+                '/api/payment-history'
+            );
+
+
+        const data =
+            await response.json();
+
+
+        if (!response.ok) {
+
+            throw new Error(
+                data.message ||
+                'Unable to load payment history.'
+            );
+
+        }
+
+
+        allPayments =
+            Array.isArray(data)
+                ? data
+                : [];
+
+
+        renderPayments();
+
+
+    } catch (error) {
+
+        console.error(error);
+
+
+        tbody.innerHTML = `
+
+            <tr>
+
+                <td
+                    colspan="7"
+                    class="text-center text-danger py-4"
+                >
+
+                    ${escapeHtml(
+                        error.message
+                    )}
+
+                </td>
+
+            </tr>
+
+        `;
+
+    }
+
+}
+
+
+
+function renderPayments() {
+
+    const search =
+        document.getElementById(
+            'paymentSearch'
+        )
+        .value
+        .trim()
+        .toLowerCase();
+
+
+    const method =
+        document.getElementById(
+            'paymentMethodFilter'
+        )
+        .value
+        .toUpperCase();
+
+
+    const date =
+        document.getElementById(
+            'paymentDateFilter'
+        )
+        .value;
+
+
+    const filtered =
+        allPayments.filter(
+            payment => {
+
+                const bill =
+                    String(
+                        payment.bill_number
+                        || ''
+                    )
+                    .toLowerCase();
+
+
+                const paymentMethod =
+                    String(
+                        payment.payment_method
+                        || 'CASH'
+                    )
+                    .toUpperCase();
+
+
+                const paymentDate =
+                    String(
+                        payment.sale_datetime
+                        || ''
+                    ).substring(
+                        0,
+                        10
+                    );
+
+
+                const matchesSearch =
+                    !search ||
+                    bill.includes(
+                        search
+                    );
+
+
+                const matchesMethod =
+                    !method ||
+                    paymentMethod ===
+                    method;
+
+
+                const matchesDate =
+                    !date ||
+                    paymentDate ===
+                    date;
+
+
+                return (
+                    matchesSearch &&
+                    matchesMethod &&
+                    matchesDate
+                );
+
+            }
+        );
+
+
+    updateSummary(
+        filtered
+    );
+
+
+    const tbody =
+        document.getElementById(
+            'paymentTableBody'
+        );
+
+
+    if (!filtered.length) {
+
+        tbody.innerHTML = `
+
+            <tr>
+
+                <td
+                    colspan="7"
+                    class="text-center text-muted py-4"
+                >
+
+                    No payment records found.
+
+                </td>
+
+            </tr>
+
+        `;
+
+        return;
+
+    }
+
+
+    tbody.innerHTML =
+        filtered.map(
+            payment => `
+
+            <tr>
+
+                <td>
+
+                    <strong>
+                        ${escapeHtml(
+                            payment.bill_number
+                            || 'N/A'
+                        )}
+                    </strong>
+
+                </td>
+
+
+                <td>
+
+                    Rs.
+                    ${money(
+                        payment.total
+                    )}
+
+                </td>
+
+
+                <td>
+
+                    Rs.
+                    ${money(
+                        payment.cash_received
+                    )}
+
+                </td>
+
+
+                <td>
+
+                    Rs.
+                    ${money(
+                        payment.change_amount
+                    )}
+
+                </td>
+
+
+                <td>
+
+                    <span
+                        class="badge bg-success"
+                    >
+
+                        ${escapeHtml(
+                            payment.payment_method
+                            || 'CASH'
+                        )}
+
+                    </span>
+
+                </td>
+
+
+                <td>
+
+                    ${escapeHtml(
+                        payment.sale_datetime
+                        || ''
+                    )}
+
+                </td>
+
+
+                <td>
+
+                    <a
+                        href="/api/sales/${encodeURIComponent(
+                            payment.sale_id
+                        )}/receipt"
+                        target="_blank"
+                        class="btn btn-sm btn-danger"
+                    >
+
+                        PDF
+
+                    </a>
+
+                </td>
+
+            </tr>
+
+        `
+        ).join('');
+
+}
+
+
+
+function updateSummary(
+    payments
+) {
+
+    const totalPayments =
+        payments.length;
+
+
+    const totalAmount =
+        payments.reduce(
+            (
+                total,
+                payment
+            ) =>
+                total +
+                Number(
+                    payment.total
+                    || 0
+                ),
+            0
+        );
+
+
+    const cashCollected =
+        payments.reduce(
+            (
+                total,
+                payment
+            ) =>
+                total +
+                Number(
+                    payment.cash_received
+                    || 0
+                ),
+            0
+        );
+
+
+    document.getElementById(
+        'totalPayments'
+    ).textContent =
+        totalPayments;
+
+
+    document.getElementById(
+        'totalAmount'
+    ).textContent =
+        `Rs. ${money(
+            totalAmount
+        )}`;
+
+
+    document.getElementById(
+        'cashCollected'
+    ).textContent =
+        `Rs. ${money(
+            cashCollected
+        )}`;
+
+}
+
+
+
+document
+    .getElementById(
+        'paymentSearch'
+    )
+    .addEventListener(
+        'input',
+        renderPayments
+    );
+
+
+document
+    .getElementById(
+        'paymentMethodFilter'
+    )
+    .addEventListener(
+        'change',
+        renderPayments
+    );
+
+
+document
+    .getElementById(
+        'paymentDateFilter'
+    )
+    .addEventListener(
+        'change',
+        renderPayments
+    );
+
+
+loadPayments();
+
+</script>
+
+{% endblock %}

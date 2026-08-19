@@ -1,0 +1,1050 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>WENURA STORES | Track Order</title>
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+
+:root{
+    --primary:#a62b1d;
+    --primary-dark:#7f2016;
+    --cream:#fffaf7;
+    --soft:#f7f2ef;
+    --text:#241b18;
+    --muted:#756b67;
+    --border:#eadfda;
+    --green:#17834b;
+    --orange:#c77a17;
+}
+
+body{
+    min-height:100vh;
+    background:
+        linear-gradient(135deg,#fffaf7,#f5e9e3);
+    font-family:Inter,Arial,sans-serif;
+    color:var(--text);
+}
+
+.navbar{
+    height:72px;
+    background:#fff;
+    border-bottom:1px solid var(--border);
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    padding:0 5%;
+}
+
+.brand{
+    color:var(--primary);
+    font-size:24px;
+    font-weight:900;
+    letter-spacing:3px;
+}
+
+.navbar a{
+    text-decoration:none;
+    color:var(--text);
+    font-weight:750;
+}
+
+.page{
+    max-width:900px;
+    margin:auto;
+    padding:50px 20px 70px;
+}
+
+.heading{
+    text-align:center;
+    margin-bottom:28px;
+}
+
+.heading .tag{
+    display:inline-block;
+    background:#f4e2dc;
+    color:var(--primary);
+    padding:7px 13px;
+    border-radius:20px;
+    font-size:11px;
+    font-weight:900;
+    letter-spacing:.7px;
+}
+
+.heading h1{
+    font-size:38px;
+    margin-top:13px;
+}
+
+.heading p{
+    color:var(--muted);
+    margin-top:8px;
+}
+
+.search{
+    display:flex;
+    gap:8px;
+    margin-bottom:22px;
+}
+
+.search input{
+    flex:1;
+    height:48px;
+    border:1px solid var(--border);
+    border-radius:10px;
+    padding:0 15px;
+    outline:none;
+    font-size:14px;
+}
+
+.search input:focus{
+    border-color:var(--primary);
+}
+
+.search button{
+    border:0;
+    background:var(--primary);
+    color:#fff;
+    padding:0 18px;
+    border-radius:10px;
+    font-weight:800;
+    cursor:pointer;
+}
+
+.card{
+    background:#fff;
+    border:1px solid var(--border);
+    border-radius:20px;
+    padding:25px;
+    box-shadow:0 12px 40px rgba(50,20,10,.08);
+}
+
+.order-head{
+    display:flex;
+    justify-content:space-between;
+    gap:15px;
+    align-items:flex-start;
+}
+
+.order-number{
+    font-size:22px;
+    font-weight:900;
+}
+
+.customer{
+    color:var(--muted);
+    font-size:14px;
+    margin-top:6px;
+}
+
+.badge{
+    padding:8px 12px;
+    border-radius:20px;
+    background:#fff3dc;
+    color:var(--orange);
+    font-size:11px;
+    font-weight:900;
+}
+
+.badge.confirmed{
+    background:#eaf1ff;
+    color:#4267a9;
+}
+
+.badge.preparing{
+    background:#eeeaff;
+    color:#6650a8;
+}
+
+.badge.ready{
+    background:#e8f7ef;
+    color:var(--green);
+}
+
+.badge.collected{
+    background:#e8f7ef;
+    color:var(--green);
+}
+
+.badge.rejected{
+    background:#fff0ef;
+    color:#d63b31;
+}
+
+/* Timeline */
+
+.timeline{
+    display:grid;
+    grid-template-columns:repeat(5,1fr);
+    margin:35px 0 30px;
+    position:relative;
+}
+
+.timeline:before{
+    content:"";
+    position:absolute;
+    top:18px;
+    left:10%;
+    right:10%;
+    height:3px;
+    background:#e8ded9;
+    z-index:0;
+}
+
+.step{
+    position:relative;
+    z-index:1;
+    text-align:center;
+}
+
+.dot{
+    width:36px;
+    height:36px;
+    margin:auto;
+    border-radius:50%;
+    background:#eee8e5;
+    color:#aaa;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-weight:900;
+    border:4px solid #fff;
+}
+
+.step.active .dot,
+.step.done .dot{
+    background:var(--primary);
+    color:#fff;
+}
+
+.step.done .dot{
+    background:var(--green);
+}
+
+.step span{
+    display:block;
+    margin-top:8px;
+    font-size:11px;
+    color:var(--muted);
+    font-weight:750;
+}
+
+.step.active span,
+.step.done span{
+    color:var(--text);
+}
+
+.section{
+    border-top:1px solid var(--border);
+    padding-top:20px;
+    margin-top:20px;
+}
+
+.section h2{
+    font-size:17px;
+    margin-bottom:13px;
+}
+
+.item{
+    display:flex;
+    justify-content:space-between;
+    gap:12px;
+    padding:10px 0;
+    border-bottom:1px solid #f0ebe8;
+    font-size:14px;
+}
+
+.item:last-child{
+    border-bottom:0;
+}
+
+.item-name{
+    font-weight:750;
+}
+
+.item-meta{
+    color:var(--muted);
+    font-size:12px;
+    margin-top:3px;
+}
+
+.total-row{
+    display:flex;
+    justify-content:space-between;
+    margin-top:15px;
+    font-size:20px;
+    font-weight:900;
+}
+
+.total-row span:last-child{
+    color:var(--primary);
+}
+
+.info-grid{
+    display:grid;
+    grid-template-columns:repeat(2,1fr);
+    gap:10px;
+}
+
+.info-box{
+    background:#faf7f5;
+    border-radius:10px;
+    padding:13px;
+}
+
+.info-box small{
+    display:block;
+    color:var(--muted);
+    font-size:10px;
+    text-transform:uppercase;
+    margin-bottom:5px;
+}
+
+.info-box strong{
+    font-size:14px;
+}
+
+.message{
+    text-align:center;
+    padding:55px 20px;
+    color:var(--muted);
+}
+
+.error{
+    color:#d63b31;
+}
+
+.hidden{
+    display:none;
+}
+
+.note{
+    background:#fff5e9;
+    border:1px solid #f1dec5;
+    border-radius:11px;
+    padding:13px;
+    font-size:13px;
+    line-height:1.5;
+    margin-top:15px;
+}
+
+.buttons{
+    display:flex;
+    gap:10px;
+    margin-top:25px;
+}
+
+.buttons a{
+    flex:1;
+    text-align:center;
+    text-decoration:none;
+    padding:12px;
+    border-radius:10px;
+    font-weight:800;
+}
+
+.market{
+    background:var(--primary);
+    color:#fff;
+}
+
+.home{
+    background:#eee9e6;
+    color:var(--text);
+}
+
+@media(max-width:650px){
+
+    .heading h1{
+        font-size:30px;
+    }
+
+    .timeline{
+        grid-template-columns:1fr;
+        gap:15px;
+        margin-left:10px;
+    }
+
+    .timeline:before{
+        top:18px;
+        bottom:18px;
+        left:16px;
+        right:auto;
+        width:3px;
+        height:auto;
+    }
+
+    .step{
+        display:flex;
+        align-items:center;
+        text-align:left;
+        gap:10px;
+    }
+
+    .dot{
+        margin:0;
+        flex:none;
+    }
+
+    .step span{
+        margin:0;
+    }
+
+    .info-grid{
+        grid-template-columns:1fr;
+    }
+
+    .order-head{
+        flex-direction:column;
+    }
+
+    .buttons{
+        flex-direction:column;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<nav class="navbar">
+    <div class="brand">WENURA</div>
+    <a href="/market">Back to Market</a>
+</nav>
+
+<main class="page">
+
+    <div class="heading">
+        <span class="tag">ORDER TRACKING</span>
+        <h1>Track your order</h1>
+        <p>
+            See the latest status of your WENURA
+            store pickup order.
+        </p>
+    </div>
+
+    <div class="search">
+        <input
+            id="orderInput"
+            type="text"
+            placeholder="Enter your order number"
+        >
+        <button onclick="loadOrder()">
+            Track
+        </button>
+    </div>
+
+    <div id="loading" class="card message">
+        Loading order...
+    </div>
+
+    <div id="error" class="card message hidden">
+        <strong>Order not found.</strong><br><br>
+        Please check your order number and try again.
+    </div>
+
+    <div id="orderCard" class="card hidden">
+
+        <div class="order-head">
+
+            <div>
+                <div
+                    id="orderNumber"
+                    class="order-number"
+                ></div>
+
+                <div
+                    id="customer"
+                    class="customer"
+                ></div>
+            </div>
+
+            <span
+                id="statusBadge"
+                class="badge"
+            ></span>
+
+        </div>
+
+
+        <div class="timeline">
+
+            <div
+                id="step-pending"
+                class="step"
+            >
+                <div class="dot">1</div>
+                <span>Placed</span>
+            </div>
+
+            <div
+                id="step-confirmed"
+                class="step"
+            >
+                <div class="dot">2</div>
+                <span>Confirmed</span>
+            </div>
+
+            <div
+                id="step-preparing"
+                class="step"
+            >
+                <div class="dot">3</div>
+                <span>Preparing</span>
+            </div>
+
+            <div
+                id="step-ready"
+                class="step"
+            >
+                <div class="dot">4</div>
+                <span>Ready</span>
+            </div>
+
+            <div
+                id="step-collected"
+                class="step"
+            >
+                <div class="dot">5</div>
+                <span>Collected</span>
+            </div>
+
+        </div>
+
+
+        <div class="section">
+
+            <h2>Order Items</h2>
+
+            <div id="items"></div>
+
+            <div class="total-row">
+                <span>Total</span>
+                <span>
+                    Rs.
+                    <span id="total">0.00</span>
+                </span>
+            </div>
+
+        </div>
+
+
+        <div class="section">
+
+            <h2>Collection & Payment</h2>
+
+            <div class="info-grid">
+
+                <div class="info-box">
+                    <small>Collection</small>
+                    <strong>📦 Store Pickup</strong>
+                </div>
+
+                <div class="info-box">
+                    <small>Payment</small>
+                    <strong>💵 Cash</strong>
+                </div>
+
+                <div class="info-box">
+                    <small>Created</small>
+                    <strong id="created"></strong>
+                </div>
+
+                <div class="info-box">
+                    <small>Last Updated</small>
+                    <strong id="updated"></strong>
+                </div>
+
+            </div>
+
+            <div
+                id="note"
+                class="note hidden"
+            ></div>
+
+        </div>
+
+
+        <div class="buttons">
+
+            <a
+                href="/market"
+                class="market"
+            >
+                Continue Shopping
+            </a>
+
+            <a
+                href="/"
+                class="home"
+            >
+                Home
+            </a>
+
+        </div>
+
+    </div>
+
+</main>
+
+<script>
+
+const orderFromUrl =
+    {{ order_number|tojson }};
+
+const stages = [
+    "PENDING",
+    "CONFIRMED",
+    "PREPARING",
+    "READY",
+    "COLLECTED"
+];
+
+function esc(value){
+    return String(value ?? "")
+        .replace(/&/g,"&amp;")
+        .replace(/</g,"&lt;")
+        .replace(/>/g,"&gt;")
+        .replace(/"/g,"&quot;")
+        .replace(/'/g,"&#039;");
+}
+
+function money(value){
+    return Number(value || 0)
+        .toLocaleString(
+            "en-LK",
+            {
+                minimumFractionDigits:2,
+                maximumFractionDigits:2
+            }
+        );
+}
+
+function formatDate(value){
+
+    if(!value){
+        return "—";
+    }
+
+    const date =
+        new Date(value);
+
+    if(
+        Number.isNaN(
+            date.getTime()
+        )
+    ){
+        return "—";
+    }
+
+    return date.toLocaleString();
+}
+
+function normalizeStatus(status){
+
+    return String(
+        status || "PENDING"
+    ).toUpperCase();
+
+}
+
+function updateTimeline(status){
+
+    const current =
+        normalizeStatus(status);
+
+    const currentIndex =
+        stages.indexOf(current);
+
+    stages.forEach(
+        (stage,index) => {
+
+            const element =
+                document.getElementById(
+                    "step-" +
+                    stage.toLowerCase()
+                );
+
+            if(!element){
+                return;
+            }
+
+            element.classList.remove(
+                "active",
+                "done"
+            );
+
+            if(
+                currentIndex >= 0 &&
+                index < currentIndex
+            ){
+
+                element.classList.add(
+                    "done"
+                );
+
+                element.querySelector(
+                    ".dot"
+                ).textContent = "✓";
+
+            }
+            else if(
+                currentIndex === index
+            ){
+
+                element.classList.add(
+                    "active"
+                );
+
+                element.querySelector(
+                    ".dot"
+                ).textContent = "●";
+
+            }
+            else{
+
+                element.querySelector(
+                    ".dot"
+                ).textContent =
+                    index + 1;
+
+            }
+
+        }
+    );
+
+}
+
+function showError(){
+
+    document
+        .getElementById("loading")
+        .classList.add("hidden");
+
+    document
+        .getElementById("orderCard")
+        .classList.add("hidden");
+
+    document
+        .getElementById("error")
+        .classList.remove("hidden");
+
+}
+
+async function loadOrder(){
+
+    const input =
+        document.getElementById(
+            "orderInput"
+        );
+
+    const number =
+        (
+            input.value ||
+            orderFromUrl ||
+            ""
+        ).trim();
+
+    if(!number){
+
+        alert(
+            "Please enter your order number."
+        );
+
+        return;
+
+    }
+
+    document
+        .getElementById("loading")
+        .classList.remove("hidden");
+
+    document
+        .getElementById("error")
+        .classList.add("hidden");
+
+    document
+        .getElementById("orderCard")
+        .classList.add("hidden");
+
+    try{
+
+        const response =
+            await fetch(
+                "/api/orders/track/" +
+                encodeURIComponent(number)
+            );
+
+        const data =
+            await response.json();
+
+        if(
+            !response.ok ||
+            !data.ok ||
+            !data.order
+        ){
+
+            showError();
+            return;
+
+        }
+
+        renderOrder(
+            data.order
+        );
+
+    }
+    catch(error){
+
+        console.error(error);
+
+        showError();
+
+    }
+
+}
+
+function renderOrder(order){
+
+    document
+        .getElementById("loading")
+        .classList.add("hidden");
+
+    document
+        .getElementById("error")
+        .classList.add("hidden");
+
+    document
+        .getElementById("orderCard")
+        .classList.remove("hidden");
+
+
+    const status =
+        normalizeStatus(
+            order.status
+        );
+
+
+    document
+        .getElementById("orderInput")
+        .value =
+            order.order_number || "";
+
+
+    document
+        .getElementById("orderNumber")
+        .textContent =
+            order.order_number || "";
+
+
+    document
+        .getElementById("customer")
+        .textContent =
+            order.customer_name
+            ? "Customer: " +
+              order.customer_name
+            : "";
+
+
+    const badge =
+        document.getElementById(
+            "statusBadge"
+        );
+
+    badge.textContent =
+        status.replaceAll(
+            "_",
+            " "
+        );
+
+    badge.className =
+        "badge " +
+        status.toLowerCase();
+
+
+    updateTimeline(
+        status
+    );
+
+
+    const itemsBox =
+        document.getElementById(
+            "items"
+        );
+
+    const items =
+        Array.isArray(order.items)
+            ? order.items
+            : [];
+
+
+    if(!items.length){
+
+        itemsBox.innerHTML =
+            "<p>No items found.</p>";
+
+    }
+    else{
+
+        itemsBox.innerHTML =
+            items.map(
+                item => `
+
+                <div class="item">
+
+                    <div>
+
+                        <div class="item-name">
+                            ${esc(
+                                item.product_name
+                            )}
+                        </div>
+
+                        <div class="item-meta">
+                            ${esc(
+                                item.quantity
+                            )}
+                            ×
+                            Rs.
+                            ${money(
+                                item.unit_price
+                            )}
+                        </div>
+
+                    </div>
+
+                    <strong>
+                        Rs.
+                        ${money(
+                            item.line_total
+                        )}
+                    </strong>
+
+                </div>
+
+                `
+            ).join("");
+
+    }
+
+
+    document
+        .getElementById("total")
+        .textContent =
+            money(order.total);
+
+
+    document
+        .getElementById("created")
+        .textContent =
+            formatDate(
+                order.created_at
+            );
+
+
+    document
+        .getElementById("updated")
+        .textContent =
+            formatDate(
+                order.updated_at
+            );
+
+
+    const note =
+        document.getElementById(
+            "note"
+        );
+
+
+    if(order.notes){
+
+        note.innerHTML =
+            "<strong>Order note:</strong> " +
+            esc(order.notes);
+
+        note.classList.remove(
+            "hidden"
+        );
+
+    }
+    else{
+
+        note.classList.add(
+            "hidden"
+        );
+
+    }
+
+}
+
+
+/*
+    Load the order from the URL.
+*/
+
+document.addEventListener(
+    "DOMContentLoaded",
+    () => {
+
+        if(orderFromUrl){
+
+            document
+                .getElementById(
+                    "orderInput"
+                )
+                .value =
+                    orderFromUrl;
+
+            loadOrder();
+
+        }
+        else{
+
+            document
+                .getElementById(
+                    "loading"
+                )
+                .innerHTML = `
+                    Enter your order number
+                    above to track your order.
+                `;
+
+        }
+
+    }
+);
+
+
+/*
+    Refresh status every 20 seconds.
+*/
+
+setInterval(
+    () => {
+
+        const card =
+            document.getElementById(
+                "orderCard"
+            );
+
+        if(
+            card &&
+            !card.classList.contains(
+                "hidden"
+            )
+        ){
+
+            loadOrder();
+
+        }
+
+    },
+    20000
+);
+
+</script>
+
+</body>
+</html>

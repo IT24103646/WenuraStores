@@ -1,304 +1,2167 @@
 {% extends 'base.html' %}
-{% block title %}WENURA STORES | POS{% endblock %}
-{% block page_title %}Point of Sale{% endblock %}
-{% block content %}
-<div class="container-fluid">
-    <div class="row g-4">
-        <div class="col-lg-8">
-            <div class="panel">
-                <div class="row g-3 mb-3">
-                    <div class="col-md-6">
-                        <label class="form-label">Scan Barcode</label>
-                        <input id="barcodeInput" type="text" class="form-control" placeholder="Scan barcode here..." autofocus>
-                    </div>
-                    <div class="col-md-6">
-                        <label class="form-label">Search Product</label>
-                        <input id="productSearch" type="text" class="form-control" placeholder="Search by name or barcode">
-                    </div>
-                </div>
-                <div id="searchResults" class="product-results"></div>
-            </div>
-            <div class="panel mt-3">
-                <h5>Shopping Cart</h5>
-                <div class="table-responsive">
-                    <table class="table table-striped">
-                        <thead>
-                            <tr>
-                                <th>Product</th>
-                                <th>Price</th>
-                                <th>Qty</th>
-                                <th>Discount</th>
-                                <th>Line Total</th>
-                                <th>Remove</th>
-                            </tr>
-                        </thead>
-                        <tbody id="cartTableBody"></tbody>
-                    </table>
-                </div>
-            </div>
-        </div>
-        <div class="col-lg-4">
-            <div class="panel">
-                <label class="form-label">Customer</label>
-                <select id="customerSelect" class="form-select">
-                    <option value="">Walk-in Customer</option>
-                    {% for customer in customers %}
-                    <option value="{{ customer.customer_id }}">{{ customer.name }} - {{ customer.special_discount }}%</option>
-                    {% endfor %}
-                </select>
-                <div class="mt-3">
-                    <div class="summary-row"><span>Subtotal</span><strong id="subtotalDisplay">Rs. 0.00</strong></div>
-                    <div class="summary-row"><span>Discount</span><strong id="discountDisplay">Rs. 0.00</strong></div>
-                    <div class="summary-row total-row"><span>Final Total</span><strong id="totalDisplay">Rs. 0.00</strong></div>
-                    <div class="summary-row"><span>Cash Received</span><input id="cashReceivedInput" type="number" min="0" step="0.01" class="form-control" placeholder="0.00"></div>
-                    <div class="summary-row total-row"><span>Change</span><strong id="changeDisplay">Rs. 0.00</strong></div>
-                </div>
-                <button id="completeSaleBtn" class="btn btn-success w-100 mt-3">Complete Sale</button>
-                <button id="clearCartBtn" class="btn btn-outline-secondary w-100 mt-2">Clear Cart</button>
-            </div>
-        </div>
-    </div>
-</div>
+
+{% block title %}
+WENURA STORES | POS
 {% endblock %}
+
+{% block page_title %}
+Point of Sale
+{% endblock %}
+
+
+{% block content %}
+
+<style>
+
+.product-results {
+    display: grid;
+    grid-template-columns:
+        repeat(auto-fill, minmax(220px, 1fr));
+    gap: 16px;
+    margin-top: 18px;
+}
+
+.pos-product-card {
+    background: #ffffff;
+    border: 1px solid #e1e5ea;
+    border-radius: 14px;
+    padding: 18px;
+    min-height: 210px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    box-shadow: 0 4px 12px rgba(0,0,0,.06);
+    transition: .2s ease;
+}
+
+.pos-product-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 20px rgba(0,0,0,.10);
+}
+
+.pos-product-name {
+    font-size: 18px;
+    font-weight: 700;
+    color: #172033;
+    line-height: 1.3;
+    margin-bottom: 10px;
+}
+
+.pos-product-category {
+    display: inline-block;
+    background: #eef4ff;
+    color: #2563eb;
+    font-size: 12px;
+    font-weight: 600;
+    padding: 5px 10px;
+    border-radius: 20px;
+    margin-bottom: 10px;
+}
+
+.pos-product-barcode {
+    font-size: 13px;
+    color: #6b7280;
+    margin-bottom: 12px;
+}
+
+.pos-product-price {
+    font-size: 21px;
+    font-weight: 700;
+    color: #111827;
+    margin-bottom: 5px;
+}
+
+.pos-product-stock {
+    font-size: 13px;
+    font-weight: 600;
+    margin-bottom: 14px;
+}
+
+.stock-ok {
+    color: #198754;
+}
+
+.stock-low {
+    color: #dc3545;
+}
+
+.pos-add-btn {
+    width: 100%;
+    border: none;
+    border-radius: 8px;
+    padding: 10px;
+    background: #0d6efd;
+    color: white;
+    font-weight: 600;
+    cursor: pointer;
+    transition: .2s ease;
+}
+
+.pos-add-btn:hover {
+    background: #0b5ed7;
+}
+
+.pos-add-btn:disabled {
+    background: #adb5bd;
+    cursor: not-allowed;
+}
+
+.pos-empty {
+    grid-column: 1 / -1;
+    text-align: center;
+    padding: 35px;
+    background: #f8f9fa;
+    border-radius: 12px;
+    color: #6c757d;
+}
+
+.qty-box {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    border: 1px solid #dee2e6;
+    border-radius: 8px;
+    padding: 3px 6px;
+}
+
+.qty-btn {
+    width: 28px;
+    height: 28px;
+    border: none;
+    border-radius: 6px;
+    background: #eef2f7;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.qty-btn:hover {
+    background: #dce3ec;
+}
+
+.summary-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 14px;
+}
+
+.summary-row input {
+    max-width: 160px;
+}
+
+.total-row {
+    padding-top: 12px;
+    border-top: 1px solid #e5e7eb;
+}
+
+.total-row strong {
+    font-size: 20px;
+}
+
+#completeSaleBtn.processing {
+    opacity: .7;
+    cursor: not-allowed;
+}
+
+@media (max-width: 768px) {
+
+    .product-results {
+        grid-template-columns: 1fr;
+    }
+
+    .summary-row {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .summary-row input {
+        max-width: 100%;
+        width: 100%;
+    }
+
+}
+
+</style>
+
+
+<div class="container-fluid">
+
+    <div class="row g-4">
+
+
+        <!-- =================================================
+             PRODUCTS
+        ================================================= -->
+
+        <div class="col-lg-8">
+
+            <div class="panel">
+
+                <h5 class="mb-3">
+                    Search Products
+                </h5>
+
+
+                <div class="row g-3">
+
+
+                    <div class="col-md-6">
+
+                        <label class="form-label">
+                            Scan Barcode
+                        </label>
+
+                        <input
+                            id="barcodeInput"
+                            type="text"
+                            class="form-control"
+                            placeholder="Scan barcode here..."
+                            autofocus
+                        >
+
+                    </div>
+
+
+                    <div class="col-md-6">
+
+                        <label class="form-label">
+                            Search Product
+                        </label>
+
+                        <input
+                            id="productSearch"
+                            type="text"
+                            class="form-control"
+                            placeholder="Search by name or barcode"
+                        >
+
+                    </div>
+
+                </div>
+
+
+                <div
+                    id="searchResults"
+                    class="product-results"
+                ></div>
+
+            </div>
+
+
+
+            <!-- =================================================
+                 CART
+            ================================================= -->
+
+            <div class="panel mt-3">
+
+                <div class="d-flex justify-content-between align-items-center mb-3">
+
+                    <h5 class="mb-0">
+                        Shopping Cart
+                    </h5>
+
+                    <span
+                        id="cartCount"
+                        class="badge bg-primary"
+                    >
+                        0 items
+                    </span>
+
+                </div>
+
+
+                <div class="table-responsive">
+
+                    <table class="table table-striped align-middle">
+
+                        <thead>
+
+                            <tr>
+
+                                <th>
+                                    Product
+                                </th>
+
+                                <th>
+                                    Price
+                                </th>
+
+                                <th>
+                                    Qty
+                                </th>
+
+                                <th>
+                                    Discount
+                                </th>
+
+                                <th>
+                                    Total
+                                </th>
+
+                                <th>
+                                    Remove
+                                </th>
+
+                            </tr>
+
+                        </thead>
+
+
+                        <tbody id="cartTableBody"></tbody>
+
+                    </table>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+
+        <!-- =================================================
+             CHECKOUT
+        ================================================= -->
+
+        <div class="col-lg-4">
+
+            <div class="panel">
+
+                <h5 class="mb-3">
+                    Checkout
+                </h5>
+
+
+                <label class="form-label">
+                    Customer
+                </label>
+
+                <select
+                    id="customerSelect"
+                    class="form-select"
+                >
+
+                    <option value="">
+                        Walk-in Customer
+                    </option>
+
+                    {% for customer in customers %}
+
+                    <option
+                        value="{{ customer.customer_id }}"
+                    >
+                        {{ customer.name }}
+                        -
+                        {{ customer.special_discount }}%
+                    </option>
+
+                    {% endfor %}
+
+                </select>
+
+
+                <div class="mt-4">
+
+
+                    <div class="summary-row">
+
+                        <span>
+                            Subtotal
+                        </span>
+
+                        <strong id="subtotalDisplay">
+                            Rs. 0.00
+                        </strong>
+
+                    </div>
+
+
+                    <div class="summary-row">
+
+                        <span>
+                            Discount
+                        </span>
+
+                        <strong id="discountDisplay">
+                            Rs. 0.00
+                        </strong>
+
+                    </div>
+
+
+                    <div class="summary-row total-row">
+
+                        <span>
+                            Final Total
+                        </span>
+
+                        <strong id="totalDisplay">
+                            Rs. 0.00
+                        </strong>
+
+                    </div>
+
+
+                    <div class="summary-row">
+
+                        <label
+                            for="cashReceivedInput"
+                            class="mb-0"
+                        >
+                            Cash Received
+                        </label>
+
+                        <input
+                            id="cashReceivedInput"
+                            type="number"
+                            min="0"
+                            step="0.01"
+                            class="form-control"
+                            placeholder="0.00"
+                        >
+
+                    </div>
+
+
+                    <div class="summary-row total-row">
+
+                        <span>
+                            Change
+                        </span>
+
+                        <strong id="changeDisplay">
+                            Rs. 0.00
+                        </strong>
+
+                    </div>
+
+                </div>
+
+
+                <button
+                    id="completeSaleBtn"
+                    type="button"
+                    class="btn btn-success w-100 mt-3"
+                >
+                    Complete Sale
+                </button>
+
+
+                <button
+                    id="clearCartBtn"
+                    type="button"
+                    class="btn btn-outline-secondary w-100 mt-2"
+                >
+                    Clear Cart
+                </button>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}
+
+
+
 {% block scripts %}
+
 <script>
+
+/* =====================================================
+   CART
+===================================================== */
+
 const cart = [];
-const state = { barcodeTimeout: null };
+
+window.__products = [];
+
+let checkoutInProgress = false;
+
+
+
+/* =====================================================
+   MONEY
+===================================================== */
 
 function money(value) {
-  return Number(value || 0).toFixed(2);
+
+    return Number(
+        value || 0
+    ).toFixed(2);
+
 }
+
+
+
+/* =====================================================
+   ESCAPE HTML
+===================================================== */
+
+function escapeHtml(value) {
+
+    return String(
+        value ?? ''
+    )
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#039;');
+
+}
+
+
+
+/* =====================================================
+   GET PRODUCT
+===================================================== */
 
 function getProductById(productId) {
-  return window.__products?.find(p => Number(p.product_id) === Number(productId));
+
+    return (
+        window.__products || []
+    ).find(
+        product =>
+            String(
+                product.product_id
+            ) ===
+            String(
+                productId
+            )
+    );
+
 }
+
+
+
+/* =====================================================
+   SEARCH PRODUCTS
+===================================================== */
 
 async function searchProducts(term = '') {
-  const response = await fetch(`/api/pos/search?q=${encodeURIComponent(term)}`);
-  const products = await response.json();
-  window.__products = products;
-  const results = document.getElementById('searchResults');
-  if (!products.length) {
-    results.innerHTML = '<div class="alert alert-light">No products found.</div>';
-    return;
-  }
-  results.innerHTML = products.map(product => `
-    <div class="product-card" data-id="${product.product_id}">
-      <div>
-        <strong>${product.product_name}</strong><br>
-        <small>${product.barcode}</small>
-      </div>
-      <div class="product-meta">
-        <span>Rs. ${money(product.selling_price)}</span>
-        <span>Stock: ${product.current_stock}</span>
-      </div>
-      <button class="btn btn-sm btn-primary add-cart-btn" data-id="${product.product_id}">Add</button>
-    </div>
-  `).join('');
 
-  results.querySelectorAll('.add-cart-btn').forEach(button => {
-    button.addEventListener('click', () => addToCart(Number(button.dataset.id)));
-  });
+    try {
+
+        const response =
+            await fetch(
+                `/api/pos/search?q=${encodeURIComponent(term)}`
+            );
+
+
+        if (!response.ok) {
+
+            throw new Error(
+                'Product search failed.'
+            );
+
+        }
+
+
+        const products =
+            await response.json();
+
+
+        window.__products =
+            Array.isArray(products)
+                ? products
+                : [];
+
+
+        const results =
+            document.getElementById(
+                'searchResults'
+            );
+
+
+        if (!window.__products.length) {
+
+            results.innerHTML = `
+
+                <div class="pos-empty">
+
+                    No products found.
+
+                </div>
+
+            `;
+
+            return;
+
+        }
+
+
+        results.innerHTML =
+            window.__products
+                .map(
+                    product => {
+
+                        const stock =
+                            Number(
+                                product.current_stock
+                                || 0
+                            );
+
+
+                        const outOfStock =
+                            stock <= 0;
+
+
+                        const stockClass =
+                            stock <= 5
+                                ? 'stock-low'
+                                : 'stock-ok';
+
+
+                        return `
+
+                            <div
+                                class="pos-product-card"
+                            >
+
+                                <div>
+
+                                    <div
+                                        class="pos-product-name"
+                                    >
+                                        ${escapeHtml(
+                                            product.product_name
+                                        )}
+                                    </div>
+
+
+                                    <div
+                                        class="pos-product-category"
+                                    >
+                                        ${escapeHtml(
+                                            product.category_name
+                                            ||
+                                            'Uncategorized'
+                                        )}
+                                    </div>
+
+
+                                    <div
+                                        class="pos-product-barcode"
+                                    >
+                                        Barcode:
+                                        ${escapeHtml(
+                                            product.barcode
+                                            ||
+                                            '-'
+                                        )}
+                                    </div>
+
+
+                                    <div
+                                        class="pos-product-price"
+                                    >
+                                        Rs.
+                                        ${money(
+                                            product.selling_price
+                                        )}
+                                    </div>
+
+
+                                    <div
+                                        class="pos-product-stock ${stockClass}"
+                                    >
+                                        ${
+                                            outOfStock
+                                                ? 'Out of Stock'
+                                                : `Stock: ${stock}`
+                                        }
+                                    </div>
+
+                                </div>
+
+
+                                <button
+                                    type="button"
+                                    class="pos-add-btn add-cart-btn"
+                                    data-id="${escapeHtml(
+                                        product.product_id
+                                    )}"
+                                    ${outOfStock ? 'disabled' : ''}
+                                >
+
+                                    ${
+                                        outOfStock
+                                            ? 'Out of Stock'
+                                            : '+ Add to Cart'
+                                    }
+
+                                </button>
+
+                            </div>
+
+                        `;
+
+                    }
+                )
+                .join('');
+
+
+    } catch (error) {
+
+        console.error(
+            'Product search error:',
+            error
+        );
+
+
+        document.getElementById(
+            'searchResults'
+        ).innerHTML = `
+
+            <div class="alert alert-danger">
+
+                Unable to load products.
+
+            </div>
+
+        `;
+
+    }
+
 }
+
+
+
+/* =====================================================
+   ADD TO CART CLICK
+===================================================== */
+
+document
+    .getElementById(
+        'searchResults'
+    )
+    .addEventListener(
+        'click',
+        function(event) {
+
+            const button =
+                event.target.closest(
+                    '.add-cart-btn'
+                );
+
+
+            if (!button) {
+
+                return;
+
+            }
+
+
+            event.preventDefault();
+
+
+            addToCart(
+                String(
+                    button.dataset.id
+                )
+            );
+
+        }
+    );
+
+
+
+/* =====================================================
+   ADD TO CART
+===================================================== */
 
 function addToCart(productId) {
-  const product = getProductById(productId);
-  if (!product) return;
-  const existing = cart.find(item => Number(item.product_id) === Number(productId));
-  if (existing) {
-    existing.quantity += 1;
-  } else {
-    cart.push({
-      product_id: Number(product.product_id),
-      product_name: product.product_name,
-      selling_price: Number(product.selling_price),
-      quantity: 1,
-      discount: 0,
-      product_discount: Number(product.product_discount || 0),
-      category_discount: Number(product.discount_percent || 0),
-      category_name: product.category_name || ''
-    });
-  }
-  renderCart();
+
+    const product =
+        getProductById(
+            productId
+        );
+
+
+    if (!product) {
+
+        alert(
+            'Product could not be found.'
+        );
+
+        return;
+
+    }
+
+
+    const stock =
+        Number(
+            product.current_stock
+            || 0
+        );
+
+
+    if (stock <= 0) {
+
+        alert(
+            'This product is out of stock.'
+        );
+
+        return;
+
+    }
+
+
+    const existing =
+        cart.find(
+            item =>
+                String(
+                    item.product_id
+                ) ===
+                String(
+                    productId
+                )
+        );
+
+
+    if (existing) {
+
+        if (
+            existing.quantity >=
+            stock
+        ) {
+
+            alert(
+                'Cannot add more than available stock.'
+            );
+
+            return;
+
+        }
+
+
+        existing.quantity += 1;
+
+    } else {
+
+        cart.push({
+
+            product_id:
+                String(
+                    product.product_id
+                ),
+
+            product_name:
+                product.product_name,
+
+            selling_price:
+                Number(
+                    product.selling_price
+                ),
+
+            quantity:
+                1,
+
+            discount:
+                0,
+
+            product_discount:
+                Number(
+                    product.product_discount
+                    || 0
+                ),
+
+            category_discount:
+                Number(
+                    product.discount_percent
+                    || 0
+                ),
+
+            category_name:
+                product.category_name
+                || ''
+
+        });
+
+    }
+
+
+    renderCart();
+
 }
+
+
+
+/* =====================================================
+   REMOVE
+===================================================== */
 
 function removeFromCart(productId) {
-  const index = cart.findIndex(item => Number(item.product_id) === Number(productId));
-  if (index >= 0) cart.splice(index, 1);
-  renderCart();
+
+    const index =
+        cart.findIndex(
+            item =>
+                String(
+                    item.product_id
+                ) ===
+                String(
+                    productId
+                )
+        );
+
+
+    if (index >= 0) {
+
+        cart.splice(
+            index,
+            1
+        );
+
+    }
+
+
+    renderCart();
+
 }
 
-function changeQuantity(productId, delta) {
-  const item = cart.find(i => Number(i.product_id) === Number(productId));
-  if (!item) return;
-  item.quantity += delta;
-  if (item.quantity <= 0) removeFromCart(productId);
-  renderCart();
+
+
+/* =====================================================
+   CHANGE QUANTITY
+===================================================== */
+
+function changeQuantity(
+    productId,
+    delta
+) {
+
+    const item =
+        cart.find(
+            i =>
+                String(
+                    i.product_id
+                ) ===
+                String(
+                    productId
+                )
+        );
+
+
+    if (!item) {
+
+        return;
+
+    }
+
+
+    const product =
+        getProductById(
+            productId
+        );
+
+
+    const stock =
+        product
+            ? Number(
+                product.current_stock
+                || 0
+            )
+            : Infinity;
+
+
+    const newQuantity =
+        item.quantity +
+        delta;
+
+
+    if (
+        newQuantity >
+        stock
+    ) {
+
+        alert(
+            'Cannot exceed available stock.'
+        );
+
+        return;
+
+    }
+
+
+    if (
+        newQuantity <= 0
+    ) {
+
+        removeFromCart(
+            productId
+        );
+
+        return;
+
+    }
+
+
+    item.quantity =
+        newQuantity;
+
+
+    renderCart();
+
 }
+
+
+
+/* =====================================================
+   CUSTOMER DISCOUNT
+===================================================== */
+
+function getCustomerDiscount() {
+
+    const select =
+        document.getElementById(
+            'customerSelect'
+        );
+
+
+    const value =
+        select.value;
+
+
+    if (!value) {
+
+        return 0;
+
+    }
+
+
+    const option =
+        [
+            ...select.options
+        ].find(
+            opt =>
+                String(
+                    opt.value
+                ) ===
+                String(
+                    value
+                )
+        );
+
+
+    if (!option) {
+
+        return 0;
+
+    }
+
+
+    const match =
+        option.textContent.match(
+            /-\s*([\d.]+)\s*%/
+        );
+
+
+    return match
+        ? Number(
+            match[1]
+        )
+        : 0;
+
+}
+
+
+
+/* =====================================================
+   CALCULATE TOTALS
+===================================================== */
 
 function computeCartTotals() {
-  const customerSelect = document.getElementById('customerSelect');
-  const customerId = customerSelect.value ? Number(customerSelect.value) : null;
-  let subtotal = 0;
-  let totalDiscount = 0;
 
-  cart.forEach(item => {
-    const productDiscount = Number(item.product_discount || 0);
-    const categoryDiscount = Number(item.category_discount || 0);
-    const effectiveDiscount = Math.max(productDiscount, categoryDiscount);
-    const lineSubtotal = Number(item.selling_price) * Number(item.quantity);
-    subtotal += lineSubtotal;
-    const itemDiscount = lineSubtotal * (effectiveDiscount / 100);
-    totalDiscount += itemDiscount;
-    item.discount = itemDiscount;
-  });
+    let subtotal = 0;
 
-  let customerDiscount = 0;
-  if (customerId) {
-    const option = [...customerSelect.options].find(opt => Number(opt.value) === customerId);
-    const matchText = option ? option.text : '';
-    const value = matchText.includes('-') ? matchText.split('-').pop().trim() : '0%';
-    customerDiscount = Number((value.replace('%', '') || 0));
-  }
+    let totalDiscount = 0;
 
-  const discountedSubtotal = subtotal - totalDiscount;
-  const customerDiscountValue = discountedSubtotal * (customerDiscount / 100);
-  totalDiscount += customerDiscountValue;
-  const total = subtotal - totalDiscount;
 
-  document.getElementById('subtotalDisplay').textContent = `Rs. ${money(subtotal)}`;
-  document.getElementById('discountDisplay').textContent = `Rs. ${money(totalDiscount)}`;
-  document.getElementById('totalDisplay').textContent = `Rs. ${money(total)}`;
+    cart.forEach(
+        item => {
 
-  const cashInput = Number(document.getElementById('cashReceivedInput').value || 0);
-  const change = Math.max(0, cashInput - total);
-  document.getElementById('changeDisplay').textContent = `Rs. ${money(change)}`;
-  return { subtotal, discount: totalDiscount, total };
+            const productDiscount =
+                Number(
+                    item.product_discount
+                    || 0
+                );
+
+
+            const categoryDiscount =
+                Number(
+                    item.category_discount
+                    || 0
+                );
+
+
+            const effectiveDiscount =
+                Math.max(
+                    productDiscount,
+                    categoryDiscount
+                );
+
+
+            const lineSubtotal =
+                Number(
+                    item.selling_price
+                ) *
+                Number(
+                    item.quantity
+                );
+
+
+            subtotal +=
+                lineSubtotal;
+
+
+            const itemDiscount =
+                lineSubtotal *
+                (
+                    effectiveDiscount /
+                    100
+                );
+
+
+            totalDiscount +=
+                itemDiscount;
+
+
+            item.discount =
+                itemDiscount;
+
+        }
+    );
+
+
+    const customerDiscount =
+        getCustomerDiscount();
+
+
+    const discountedSubtotal =
+        subtotal -
+        totalDiscount;
+
+
+    const customerDiscountValue =
+        discountedSubtotal *
+        (
+            customerDiscount /
+            100
+        );
+
+
+    totalDiscount +=
+        customerDiscountValue;
+
+
+    const total =
+        Math.max(
+            0,
+            subtotal -
+            totalDiscount
+        );
+
+
+    document.getElementById(
+        'subtotalDisplay'
+    ).textContent =
+        `Rs. ${money(subtotal)}`;
+
+
+    document.getElementById(
+        'discountDisplay'
+    ).textContent =
+        `Rs. ${money(totalDiscount)}`;
+
+
+    document.getElementById(
+        'totalDisplay'
+    ).textContent =
+        `Rs. ${money(total)}`;
+
+
+    const cash =
+        Number(
+            document.getElementById(
+                'cashReceivedInput'
+            ).value
+            || 0
+        );
+
+
+    const change =
+        Math.max(
+            0,
+            cash -
+            total
+        );
+
+
+    document.getElementById(
+        'changeDisplay'
+    ).textContent =
+        `Rs. ${money(change)}`;
+
+
+    return {
+
+        subtotal:
+            subtotal,
+
+        discount:
+            totalDiscount,
+
+        total:
+            total
+
+    };
+
 }
+
+
+
+/* =====================================================
+   RENDER CART
+===================================================== */
 
 function renderCart() {
-  const tbody = document.getElementById('cartTableBody');
-  if (!cart.length) {
-    tbody.innerHTML = '<tr><td colspan="6" class="text-center text-muted">Your cart is empty.</td></tr>';
-    document.getElementById('cashReceivedInput').value = '';
-    document.getElementById('changeDisplay').textContent = 'Rs. 0.00';
-    document.getElementById('subtotalDisplay').textContent = 'Rs. 0.00';
-    document.getElementById('discountDisplay').textContent = 'Rs. 0.00';
-    document.getElementById('totalDisplay').textContent = 'Rs. 0.00';
-    return;
-  }
 
-  tbody.innerHTML = cart.map(item => {
-    const lineSubtotal = Number(item.selling_price) * Number(item.quantity);
-    const lineDiscount = Number(item.discount || 0);
-    const lineTotal = lineSubtotal - lineDiscount;
-    return `
-      <tr>
-        <td>${item.product_name}</td>
-        <td>Rs. ${money(item.selling_price)}</td>
-        <td>
-          <div class="qty-box">
-            <button class="qty-btn" data-action="decrease" data-id="${item.product_id}">-</button>
-            <span>${item.quantity}</span>
-            <button class="qty-btn" data-action="increase" data-id="${item.product_id}">+</button>
-          </div>
-        </td>
-        <td>Rs. ${money(lineDiscount)}</td>
-        <td>Rs. ${money(lineTotal)}</td>
-        <td><button class="btn btn-sm btn-danger remove-item" data-id="${item.product_id}">Remove</button></td>
-      </tr>
-    `;
-  }).join('');
+    const tbody =
+        document.getElementById(
+            'cartTableBody'
+        );
 
-  tbody.querySelectorAll('.qty-btn').forEach(button => {
-    button.addEventListener('click', () => {
-      const delta = button.dataset.action === 'increase' ? 1 : -1;
-      changeQuantity(Number(button.dataset.id), delta);
-    });
-  });
 
-  tbody.querySelectorAll('.remove-item').forEach(button => {
-    button.addEventListener('click', () => removeFromCart(Number(button.dataset.id)));
-  });
+    const cartCount =
+        document.getElementById(
+            'cartCount'
+        );
 
-  computeCartTotals();
+
+    const totalQuantity =
+        cart.reduce(
+            (
+                sum,
+                item
+            ) =>
+                sum +
+                Number(
+                    item.quantity
+                ),
+            0
+        );
+
+
+    cartCount.textContent =
+        `${totalQuantity} ${
+            totalQuantity === 1
+                ? 'item'
+                : 'items'
+        }`;
+
+
+    if (!cart.length) {
+
+        tbody.innerHTML = `
+
+            <tr>
+
+                <td
+                    colspan="6"
+                    class="text-center text-muted py-4"
+                >
+
+                    Your cart is empty.
+
+                </td>
+
+            </tr>
+
+        `;
+
+
+        document.getElementById(
+            'subtotalDisplay'
+        ).textContent =
+            'Rs. 0.00';
+
+
+        document.getElementById(
+            'discountDisplay'
+        ).textContent =
+            'Rs. 0.00';
+
+
+        document.getElementById(
+            'totalDisplay'
+        ).textContent =
+            'Rs. 0.00';
+
+
+        document.getElementById(
+            'changeDisplay'
+        ).textContent =
+            'Rs. 0.00';
+
+
+        return;
+
+    }
+
+
+    tbody.innerHTML =
+        cart.map(
+            item => {
+
+                const lineSubtotal =
+                    Number(
+                        item.selling_price
+                    ) *
+                    Number(
+                        item.quantity
+                    );
+
+
+                const lineDiscount =
+                    Number(
+                        item.discount
+                        || 0
+                    );
+
+
+                const lineTotal =
+                    Math.max(
+                        0,
+                        lineSubtotal -
+                        lineDiscount
+                    );
+
+
+                return `
+
+                    <tr>
+
+                        <td>
+                            <strong>
+                                ${escapeHtml(
+                                    item.product_name
+                                )}
+                            </strong>
+                        </td>
+
+
+                        <td>
+                            Rs.
+                            ${money(
+                                item.selling_price
+                            )}
+                        </td>
+
+
+                        <td>
+
+                            <div class="qty-box">
+
+                                <button
+                                    type="button"
+                                    class="qty-btn"
+                                    data-action="decrease"
+                                    data-id="${escapeHtml(
+                                        item.product_id
+                                    )}"
+                                >
+                                    −
+                                </button>
+
+
+                                <span>
+                                    ${item.quantity}
+                                </span>
+
+
+                                <button
+                                    type="button"
+                                    class="qty-btn"
+                                    data-action="increase"
+                                    data-id="${escapeHtml(
+                                        item.product_id
+                                    )}"
+                                >
+                                    +
+                                </button>
+
+                            </div>
+
+                        </td>
+
+
+                        <td>
+                            Rs.
+                            ${money(
+                                lineDiscount
+                            )}
+                        </td>
+
+
+                        <td>
+
+                            <strong>
+                                Rs.
+                                ${money(
+                                    lineTotal
+                                )}
+                            </strong>
+
+                        </td>
+
+
+                        <td>
+
+                            <button
+                                type="button"
+                                class="btn btn-sm btn-danger remove-item"
+                                data-id="${escapeHtml(
+                                    item.product_id
+                                )}"
+                            >
+                                Remove
+                            </button>
+
+                        </td>
+
+                    </tr>
+
+                `;
+
+            }
+        ).join('');
+
+
+    tbody
+        .querySelectorAll(
+            '.qty-btn'
+        )
+        .forEach(
+            button => {
+
+                button.addEventListener(
+                    'click',
+                    function() {
+
+                        const delta =
+                            this.dataset.action ===
+                            'increase'
+                                ? 1
+                                : -1;
+
+
+                        changeQuantity(
+                            String(
+                                this.dataset.id
+                            ),
+                            delta
+                        );
+
+                    }
+                );
+
+            }
+        );
+
+
+    tbody
+        .querySelectorAll(
+            '.remove-item'
+        )
+        .forEach(
+            button => {
+
+                button.addEventListener(
+                    'click',
+                    function() {
+
+                        removeFromCart(
+                            String(
+                                this.dataset.id
+                            )
+                        );
+
+                    }
+                );
+
+            }
+        );
+
+
+    computeCartTotals();
+
 }
+
+
+
+/* =====================================================
+   BARCODE
+===================================================== */
 
 async function handleBarcodeScan() {
-  const barcode = document.getElementById('barcodeInput').value.trim();
-  if (!barcode) return;
-  const product = (window.__products || []).find(item => item.barcode === barcode);
-  if (product) {
-    addToCart(Number(product.product_id));
-    document.getElementById('barcodeInput').value = '';
-    document.getElementById('barcodeInput').focus();
-    return;
-  }
 
-  const response = await fetch(`/api/products?category_id=&q=${encodeURIComponent(barcode)}`);
-  const products = await response.json();
-  const found = Array.isArray(products) ? products.find(item => item.barcode === barcode || item.product_name.toLowerCase().includes(barcode.toLowerCase())) : null;
-  if (!found) {
-    alert('Product not found.');
-    document.getElementById('barcodeInput').value = '';
-    document.getElementById('barcodeInput').focus();
-    return;
-  }
-  addToCart(Number(found.product_id));
-  document.getElementById('barcodeInput').value = '';
-  document.getElementById('barcodeInput').focus();
+    const input =
+        document.getElementById(
+            'barcodeInput'
+        );
+
+
+    const barcode =
+        input.value.trim();
+
+
+    if (!barcode) {
+
+        return;
+
+    }
+
+
+    const localProduct =
+        (
+            window.__products ||
+            []
+        ).find(
+            item =>
+                String(
+                    item.barcode
+                ) ===
+                String(
+                    barcode
+                )
+        );
+
+
+    if (localProduct) {
+
+        addToCart(
+            String(
+                localProduct.product_id
+            )
+        );
+
+
+        input.value = '';
+
+        input.focus();
+
+        return;
+
+    }
+
+
+    try {
+
+        const response =
+            await fetch(
+                `/api/products?category_id=&q=${encodeURIComponent(barcode)}`
+            );
+
+
+        if (!response.ok) {
+
+            throw new Error(
+                'Product search failed.'
+            );
+
+        }
+
+
+        const products =
+            await response.json();
+
+
+        const found =
+            Array.isArray(products)
+                ? products.find(
+                    item =>
+                        String(
+                            item.barcode
+                        ) ===
+                        String(
+                            barcode
+                        )
+                  )
+                : null;
+
+
+        if (!found) {
+
+            alert(
+                'Product not found.'
+            );
+
+            input.value = '';
+
+            input.focus();
+
+            return;
+
+        }
+
+
+        if (!window.__products) {
+
+            window.__products = [];
+
+        }
+
+
+        const exists =
+            window.__products.some(
+                item =>
+                    String(
+                        item.product_id
+                    ) ===
+                    String(
+                        found.product_id
+                    )
+            );
+
+
+        if (!exists) {
+
+            window.__products.push(
+                found
+            );
+
+        }
+
+
+        addToCart(
+            String(
+                found.product_id
+            )
+        );
+
+
+        input.value = '';
+
+        input.focus();
+
+
+    } catch (error) {
+
+        console.error(
+            error
+        );
+
+
+        alert(
+            'Unable to scan product.'
+        );
+
+    }
+
 }
+
+
+
+/* =====================================================
+   COMPLETE SALE
+===================================================== */
 
 async function completeSale() {
-  if (!cart.length) {
-    alert('Cart is empty.');
-    return;
-  }
 
-  const cashReceived = Number(document.getElementById('cashReceivedInput').value || 0);
-  const totals = computeCartTotals();
-  if (cashReceived < totals.total) {
-    alert('Cash received is less than the total.');
-    return;
-  }
+    if (checkoutInProgress) {
 
-  const response = await fetch('/api/pos/checkout', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({
-      items: cart,
-      customer_id: document.getElementById('customerSelect').value || null,
-      cash_received: cashReceived
-    })
-  });
+        return;
 
-  const result = await response.json();
-  if (!response.ok) {
-    alert(result.message || 'Unable to complete sale.');
-    return;
-  }
+    }
 
-  alert(`Sale completed. Bill Number: ${result.bill_number}`);
-  window.open(`/receipt/${result.sale_id}`, '_blank');
-  cart.length = 0;
-  renderCart();
-  document.getElementById('cashReceivedInput').value = '';
-  document.getElementById('barcodeInput').focus();
+
+    if (!cart.length) {
+
+        alert(
+            'Cart is empty.'
+        );
+
+        return;
+
+    }
+
+
+    const totals =
+        computeCartTotals();
+
+
+    if (
+        totals.total <= 0
+    ) {
+
+        alert(
+            'Final total must be greater than zero.'
+        );
+
+        return;
+
+    }
+
+
+    const cashInput =
+        document.getElementById(
+            'cashReceivedInput'
+        );
+
+
+    const cashReceived =
+        Number(
+            cashInput.value
+            || 0
+        );
+
+
+    if (
+        cashReceived <= 0
+    ) {
+
+        alert(
+            'Please enter the cash received.'
+        );
+
+        cashInput.focus();
+
+        return;
+
+    }
+
+
+    if (
+        cashReceived <
+        totals.total
+    ) {
+
+        alert(
+            'Cash received is less than the final total.'
+        );
+
+        cashInput.focus();
+
+        return;
+
+    }
+
+
+    const completeButton =
+        document.getElementById(
+            'completeSaleBtn'
+        );
+
+
+    checkoutInProgress =
+        true;
+
+
+    completeButton.disabled =
+        true;
+
+
+    completeButton.classList.add(
+        'processing'
+    );
+
+
+    completeButton.textContent =
+        'Processing...';
+
+
+    try {
+
+        /*
+         * Send only the fields required
+         * by the checkout endpoint.
+         */
+
+        const items =
+            cart.map(
+                item => ({
+
+                    product_id:
+                        item.product_id,
+
+                    quantity:
+                        Number(
+                            item.quantity
+                        ),
+
+                    selling_price:
+                        Number(
+                            item.selling_price
+                        ),
+
+                    discount:
+                        Number(
+                            item.discount
+                            || 0
+                        )
+
+                })
+            );
+
+
+        const customerId =
+            document.getElementById(
+                'customerSelect'
+            ).value
+            ||
+            null;
+
+
+        const response =
+            await fetch(
+                '/api/pos/checkout',
+                {
+
+                    method:
+                        'POST',
+
+                    headers:
+                    {
+                        'Content-Type':
+                            'application/json'
+                    },
+
+                    body:
+                        JSON.stringify({
+
+                            items:
+                                items,
+
+                            customer_id:
+                                customerId,
+
+                            cash_received:
+                                cashReceived
+
+                        })
+
+                }
+            );
+
+
+        let result = {};
+
+        try {
+
+            result =
+                await response.json();
+
+        } catch {
+
+            result = {};
+
+        }
+
+
+        if (!response.ok) {
+
+            throw new Error(
+                result.message
+                ||
+                'Unable to complete sale.'
+            );
+
+        }
+
+
+        if (!result.sale_id) {
+
+            throw new Error(
+                'Sale completed, but sale ID was not returned.'
+            );
+
+        }
+
+
+        /*
+         * Clear cart BEFORE opening receipt.
+         */
+
+        cart.length = 0;
+
+        renderCart();
+
+
+        cashInput.value = '';
+
+
+        document.getElementById(
+            'customerSelect'
+        ).value = '';
+
+
+        computeCartTotals();
+
+
+        /*
+         * Refresh product stock.
+         */
+
+        await searchProducts(
+            document.getElementById(
+                'productSearch'
+            ).value
+        );
+
+
+        /*
+         * Success message.
+         */
+
+        alert(
+            `Sale completed successfully.\n\n` +
+            `Bill Number: ${
+                result.bill_number
+                || 'N/A'
+            }`
+        );
+
+
+        /*
+         * Open PDF receipt.
+         */
+
+        window.open(
+            `/receipt/${encodeURIComponent(
+                result.sale_id
+            )}`,
+            '_blank'
+        );
+
+
+        /*
+         * Focus barcode for next customer.
+         */
+
+        const barcodeInput =
+            document.getElementById(
+                'barcodeInput'
+            );
+
+
+        barcodeInput.value = '';
+
+        barcodeInput.focus();
+
+
+    } catch (error) {
+
+        console.error(
+            'Checkout error:',
+            error
+        );
+
+
+        alert(
+            error.message
+            ||
+            'Unable to complete sale.'
+        );
+
+
+    } finally {
+
+        checkoutInProgress =
+            false;
+
+
+        completeButton.disabled =
+            false;
+
+
+        completeButton.classList.remove(
+            'processing'
+        );
+
+
+        completeButton.textContent =
+            'Complete Sale';
+
+    }
+
 }
 
-searchProducts();
-document.getElementById('productSearch').addEventListener('input', (e) => searchProducts(e.target.value));
-document.getElementById('barcodeInput').addEventListener('keydown', async (e) => {
-  if (e.key === 'Enter') {
-    e.preventDefault();
-    await handleBarcodeScan();
-  }
-});
-document.getElementById('customerSelect').addEventListener('change', computeCartTotals);
-document.getElementById('cashReceivedInput').addEventListener('input', computeCartTotals);
-document.getElementById('completeSaleBtn').addEventListener('click', completeSale);
-document.getElementById('clearCartBtn').addEventListener('click', () => { cart.length = 0; renderCart(); });
+
+
+/* =====================================================
+   PRODUCT SEARCH
+===================================================== */
+
+document
+    .getElementById(
+        'productSearch'
+    )
+    .addEventListener(
+        'input',
+        function(event) {
+
+            searchProducts(
+                event.target.value
+            );
+
+        }
+    );
+
+
+
+/* =====================================================
+   BARCODE ENTER
+===================================================== */
+
+document
+    .getElementById(
+        'barcodeInput'
+    )
+    .addEventListener(
+        'keydown',
+        async function(event) {
+
+            if (
+                event.key ===
+                'Enter'
+            ) {
+
+                event.preventDefault();
+
+                await handleBarcodeScan();
+
+            }
+
+        }
+    );
+
+
+
+/* =====================================================
+   CUSTOMER CHANGE
+===================================================== */
+
+document
+    .getElementById(
+        'customerSelect'
+    )
+    .addEventListener(
+        'change',
+        function() {
+
+            computeCartTotals();
+
+        }
+    );
+
+
+
+/* =====================================================
+   CASH INPUT
+===================================================== */
+
+document
+    .getElementById(
+        'cashReceivedInput'
+    )
+    .addEventListener(
+        'input',
+        function() {
+
+            computeCartTotals();
+
+        }
+    );
+
+
+
+/* =====================================================
+   COMPLETE SALE BUTTON
+===================================================== */
+
+document
+    .getElementById(
+        'completeSaleBtn'
+    )
+    .addEventListener(
+        'click',
+        completeSale
+    );
+
+
+
+/* =====================================================
+   CLEAR CART
+===================================================== */
+
+document
+    .getElementById(
+        'clearCartBtn'
+    )
+    .addEventListener(
+        'click',
+        function() {
+
+            if (!cart.length) {
+
+                return;
+
+            }
+
+
+            if (
+                !confirm(
+                    'Clear all items from the cart?'
+                )
+            ) {
+
+                return;
+
+            }
+
+
+            cart.length = 0;
+
+
+            renderCart();
+
+
+            document.getElementById(
+                'cashReceivedInput'
+            ).value = '';
+
+
+            document.getElementById(
+                'customerSelect'
+            ).value = '';
+
+
+            computeCartTotals();
+
+
+            document.getElementById(
+                'barcodeInput'
+            ).focus();
+
+        }
+    );
+
+
+
+/* =====================================================
+   INITIAL LOAD
+===================================================== */
+
 searchProducts('');
+
 renderCart();
+
 </script>
+
 {% endblock %}

@@ -1,35 +1,1264 @@
 {% extends 'base.html' %}
-{% block title %}WENURA STORES | Sales{% endblock %}
-{% block page_title %}Sales{% endblock %}
-{% block content %}
-<div class="container-fluid">
-  <div class="panel">
-    <div class="table-responsive">
-      <table class="table table-striped">
-        <thead><tr><th>Bill</th><th>Customer</th><th>Cashier</th><th>Total</th><th>Date</th></tr></thead>
-        <tbody id="salesTableBody"></tbody>
-      </table>
-    </div>
-  </div>
-</div>
+
+{% block title %}
+WENURA STORES | Sales
 {% endblock %}
+
+{% block page_title %}
+Sales & Payment History
+{% endblock %}
+
+
+{% block content %}
+
+<div class="container-fluid">
+
+
+    <!-- =========================
+         HEADER
+    ========================= -->
+
+    <div class="panel mb-4">
+
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
+
+            <div>
+
+                <h4 class="mb-1">
+                    Sales & Payment History
+                </h4>
+
+                <p class="text-muted mb-0">
+                    View completed sales and payment details.
+                </p>
+
+            </div>
+
+
+            <div class="d-flex gap-2">
+
+                <button
+                    type="button"
+                    class="btn btn-outline-secondary"
+                    onclick="loadSales()"
+                >
+                    ↻ Refresh
+                </button>
+
+
+                <button
+                    type="button"
+                    class="btn btn-success"
+                    onclick="exportCSV()"
+                >
+                    ↓ Export CSV
+                </button>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+
+    <!-- =========================
+         SUMMARY CARDS
+    ========================= -->
+
+    <div class="row g-3 mb-4">
+
+
+        <div class="col-md-3">
+
+            <div class="panel">
+
+                <div class="text-muted">
+                    Total Bills
+                </div>
+
+                <h3
+                    id="totalBills"
+                    class="mb-0"
+                >
+                    0
+                </h3>
+
+            </div>
+
+        </div>
+
+
+        <div class="col-md-3">
+
+            <div class="panel">
+
+                <div class="text-muted">
+                    Total Sales
+                </div>
+
+                <h3
+                    id="totalSales"
+                    class="mb-0"
+                >
+                    Rs. 0.00
+                </h3>
+
+            </div>
+
+        </div>
+
+
+        <div class="col-md-3">
+
+            <div class="panel">
+
+                <div class="text-muted">
+                    Total Discount
+                </div>
+
+                <h3
+                    id="totalDiscount"
+                    class="mb-0"
+                >
+                    Rs. 0.00
+                </h3>
+
+            </div>
+
+        </div>
+
+
+        <div class="col-md-3">
+
+            <div class="panel">
+
+                <div class="text-muted">
+                    Cash Received
+                </div>
+
+                <h3
+                    id="totalCash"
+                    class="mb-0"
+                >
+                    Rs. 0.00
+                </h3>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+
+    <!-- =========================
+         FILTERS
+    ========================= -->
+
+    <div class="panel mb-4">
+
+        <div class="row g-3">
+
+
+            <div class="col-md-4">
+
+                <label class="form-label">
+                    Search
+                </label>
+
+                <input
+                    type="text"
+                    id="searchInput"
+                    class="form-control"
+                    placeholder="Search bill or customer..."
+                >
+
+            </div>
+
+
+            <div class="col-md-3">
+
+                <label class="form-label">
+                    From Date
+                </label>
+
+                <input
+                    type="date"
+                    id="fromDate"
+                    class="form-control"
+                >
+
+            </div>
+
+
+            <div class="col-md-3">
+
+                <label class="form-label">
+                    To Date
+                </label>
+
+                <input
+                    type="date"
+                    id="toDate"
+                    class="form-control"
+                >
+
+            </div>
+
+
+            <div class="col-md-2 d-flex align-items-end">
+
+                <button
+                    type="button"
+                    class="btn btn-primary w-100"
+                    onclick="applyFilters()"
+                >
+                    Filter
+                </button>
+
+            </div>
+
+
+        </div>
+
+    </div>
+
+
+
+    <!-- =========================
+         SALES TABLE
+    ========================= -->
+
+    <div class="panel">
+
+        <div class="table-responsive">
+
+            <table class="table table-striped table-hover align-middle">
+
+                <thead>
+
+                    <tr>
+
+                        <th>
+                            Bill
+                        </th>
+
+                        <th>
+                            Customer
+                        </th>
+
+                        <th>
+                            Cashier
+                        </th>
+
+                        <th>
+                            Subtotal
+                        </th>
+
+                        <th>
+                            Discount
+                        </th>
+
+                        <th>
+                            Total
+                        </th>
+
+                        <th>
+                            Cash
+                        </th>
+
+                        <th>
+                            Change
+                        </th>
+
+                        <th>
+                            Payment
+                        </th>
+
+                        <th>
+                            Date
+                        </th>
+
+                        <th>
+                            Actions
+                        </th>
+
+                    </tr>
+
+                </thead>
+
+
+                <tbody id="salesTableBody">
+
+                    <tr>
+
+                        <td
+                            colspan="11"
+                            class="text-center"
+                        >
+                            Loading sales...
+
+                        </td>
+
+                    </tr>
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+
+<!-- =========================
+     SALE DETAILS MODAL
+========================= -->
+
+<div
+    class="modal fade"
+    id="saleDetailsModal"
+    tabindex="-1"
+>
+
+    <div class="modal-dialog modal-lg">
+
+        <div class="modal-content">
+
+
+            <div class="modal-header">
+
+                <h5 class="modal-title">
+                    Sale Details
+                </h5>
+
+                <button
+                    type="button"
+                    class="btn-close"
+                    data-bs-dismiss="modal"
+                ></button>
+
+            </div>
+
+
+            <div class="modal-body">
+
+                <div id="saleDetails">
+
+                </div>
+
+            </div>
+
+
+            <div class="modal-footer">
+
+                <button
+                    type="button"
+                    class="btn btn-secondary"
+                    data-bs-dismiss="modal"
+                >
+                    Close
+                </button>
+
+            </div>
+
+
+        </div>
+
+    </div>
+
+</div>
+
+
+{% endblock %}
+
+
+
 {% block scripts %}
+
 <script>
-async function loadSales() {
-  const response = await fetch('/api/reports?type=daily');
-  const data = await response.json();
-  const rows = Array.isArray(data) ? data : data.sales || [];
-  const tbody = document.getElementById('salesTableBody');
-  tbody.innerHTML = rows.map(row => `
-    <tr>
-      <td>${row.bill_number || 'N/A'}</td>
-      <td>${row.customer_name || 'Walk-in'}</td>
-      <td>${row.cashier_name || 'Cashier'}</td>
-      <td>Rs. ${Number(row.total || 0).toFixed(2)}</td>
-      <td>${row.sale_datetime || ''}</td>
-    </tr>
-  `).join('');
-}
-loadSales();
+
+    let allSales = [];
+
+
+
+    /* =========================
+       LOAD SALES
+    ========================= */
+
+    async function loadSales() {
+
+        const tbody =
+            document.getElementById(
+                "salesTableBody"
+            );
+
+
+        tbody.innerHTML = `
+            <tr>
+                <td colspan="11" class="text-center">
+                    Loading sales...
+                </td>
+            </tr>
+        `;
+
+
+        try {
+
+            const response =
+                await fetch(
+                    "/api/sales"
+                );
+
+
+            const data =
+                await response.json();
+
+
+            if (!response.ok) {
+
+                throw new Error(
+                    data.message ||
+                    "Unable to load sales."
+                );
+
+            }
+
+
+            allSales =
+                Array.isArray(data)
+                    ? data
+                    : (
+                        data.sales || []
+                    );
+
+
+            renderSales(
+                allSales
+            );
+
+
+        } catch (error) {
+
+            console.error(
+                error
+            );
+
+
+            tbody.innerHTML = `
+                <tr>
+                    <td colspan="11" class="text-center text-danger">
+                        ${escapeHtml(
+                            error.message
+                        )}
+                    </td>
+                </tr>
+            `;
+
+        }
+
+    }
+
+
+
+    /* =========================
+       RENDER SALES
+    ========================= */
+
+    function renderSales(
+        sales
+    ) {
+
+        const tbody =
+            document.getElementById(
+                "salesTableBody"
+            );
+
+
+        updateSummary(
+            sales
+        );
+
+
+        if (!sales.length) {
+
+            tbody.innerHTML = `
+                <tr>
+                    <td
+                        colspan="11"
+                        class="text-center text-muted"
+                    >
+                        No completed sales found.
+                    </td>
+                </tr>
+            `;
+
+            return;
+        }
+
+
+        tbody.innerHTML =
+            sales.map(
+                (sale, index) => {
+
+                    const total =
+                        Number(
+                            sale.total || 0
+                        );
+
+
+                    const subtotal =
+                        Number(
+                            sale.subtotal || 0
+                        );
+
+
+                    const discount =
+                        Number(
+                            sale.discount_amount
+                            || 0
+                        );
+
+
+                    const cash =
+                        Number(
+                            sale.cash_received
+                            || 0
+                        );
+
+
+                    const change =
+                        Number(
+                            sale.change_amount
+                            ||
+                            sale.change
+                            ||
+                            0
+                        );
+
+
+                    return `
+
+                        <tr>
+
+                            <td>
+
+                                <strong>
+                                    ${escapeHtml(
+                                        sale.bill_number
+                                        ||
+                                        "N/A"
+                                    )}
+                                </strong>
+
+                            </td>
+
+
+                            <td>
+
+                                ${escapeHtml(
+                                    sale.customer_name
+                                    ||
+                                    "Walk-in"
+                                )}
+
+                            </td>
+
+
+                            <td>
+
+                                ${escapeHtml(
+                                    sale.cashier_name
+                                    ||
+                                    "Cashier"
+                                )}
+
+                            </td>
+
+
+                            <td>
+
+                                Rs.
+                                ${subtotal.toFixed(2)}
+
+                            </td>
+
+
+                            <td>
+
+                                Rs.
+                                ${discount.toFixed(2)}
+
+                            </td>
+
+
+                            <td>
+
+                                <strong>
+                                    Rs.
+                                    ${total.toFixed(2)}
+                                </strong>
+
+                            </td>
+
+
+                            <td>
+
+                                Rs.
+                                ${cash.toFixed(2)}
+
+                            </td>
+
+
+                            <td>
+
+                                Rs.
+                                ${change.toFixed(2)}
+
+                            </td>
+
+
+                            <td>
+
+                                <span class="badge bg-success">
+
+                                    ${escapeHtml(
+                                        sale.payment_method
+                                        ||
+                                        "CASH"
+                                    )}
+
+                                </span>
+
+                            </td>
+
+
+                            <td>
+
+                                ${formatDate(
+                                    sale.sale_datetime
+                                )}
+
+                            </td>
+
+
+                            <td>
+
+                                <div class="d-flex gap-1">
+
+                                    <button
+                                        class="btn btn-sm btn-info"
+                                        onclick="viewSale(${index})"
+                                        title="View Sale"
+                                    >
+                                        👁
+                                    </button>
+
+
+                                    <button
+                                        class="btn btn-sm btn-danger"
+                                        onclick="downloadReceipt(
+                                            '${sale._id || sale.sale_id || ""}'
+                                        )"
+                                        title="PDF Receipt"
+                                    >
+                                        PDF
+                                    </button>
+
+                                </div>
+
+                            </td>
+
+                        </tr>
+
+                    `;
+
+                }
+            ).join("");
+
+    }
+
+
+
+    /* =========================
+       SUMMARY
+    ========================= */
+
+    function updateSummary(
+        sales
+    ) {
+
+        const totalBills =
+            sales.length;
+
+
+        const totalSales =
+            sales.reduce(
+                (
+                    sum,
+                    sale
+                ) =>
+                    sum +
+                    Number(
+                        sale.total || 0
+                    ),
+                0
+            );
+
+
+        const totalDiscount =
+            sales.reduce(
+                (
+                    sum,
+                    sale
+                ) =>
+                    sum +
+                    Number(
+                        sale.discount_amount
+                        || 0
+                    ),
+                0
+            );
+
+
+        const totalCash =
+            sales.reduce(
+                (
+                    sum,
+                    sale
+                ) =>
+                    sum +
+                    Number(
+                        sale.cash_received
+                        || 0
+                    ),
+                0
+            );
+
+
+        document.getElementById(
+            "totalBills"
+        ).textContent =
+            totalBills;
+
+
+        document.getElementById(
+            "totalSales"
+        ).textContent =
+            "Rs. "
+            +
+            totalSales.toFixed(2);
+
+
+        document.getElementById(
+            "totalDiscount"
+        ).textContent =
+            "Rs. "
+            +
+            totalDiscount.toFixed(2);
+
+
+        document.getElementById(
+            "totalCash"
+        ).textContent =
+            "Rs. "
+            +
+            totalCash.toFixed(2);
+
+    }
+
+
+
+    /* =========================
+       SEARCH / FILTER
+    ========================= */
+
+    function applyFilters() {
+
+        const search =
+            document.getElementById(
+                "searchInput"
+            )
+            .value
+            .trim()
+            .toLowerCase();
+
+
+        const from =
+            document.getElementById(
+                "fromDate"
+            ).value;
+
+
+        const to =
+            document.getElementById(
+                "toDate"
+            ).value;
+
+
+        const filtered =
+            allSales.filter(
+                sale => {
+
+                    const bill =
+                        String(
+                            sale.bill_number
+                            || ""
+                        ).toLowerCase();
+
+
+                    const customer =
+                        String(
+                            sale.customer_name
+                            || ""
+                        ).toLowerCase();
+
+
+                    const date =
+                        sale.sale_datetime
+                            ? new Date(
+                                sale.sale_datetime
+                            )
+                            : null;
+
+
+                    const matchesSearch =
+                        !search
+                        ||
+                        bill.includes(
+                            search
+                        )
+                        ||
+                        customer.includes(
+                            search
+                        );
+
+
+                    let matchesDate =
+                        true;
+
+
+                    if (
+                        from
+                        &&
+                        date
+                    ) {
+
+                        matchesDate =
+                            date >=
+                            new Date(
+                                from
+                            );
+
+                    }
+
+
+                    if (
+                        to
+                        &&
+                        date
+                    ) {
+
+                        const endDate =
+                            new Date(
+                                to
+                            );
+
+                        endDate.setHours(
+                            23,
+                            59,
+                            59,
+                            999
+                        );
+
+
+                        matchesDate =
+                            matchesDate
+                            &&
+                            date <=
+                            endDate;
+
+                    }
+
+
+                    return (
+                        matchesSearch
+                        &&
+                        matchesDate
+                    );
+
+                }
+            );
+
+
+        renderSales(
+            filtered
+        );
+
+    }
+
+
+
+    document.getElementById(
+        "searchInput"
+    ).addEventListener(
+        "input",
+        applyFilters
+    );
+
+
+
+    /* =========================
+       VIEW SALE
+    ========================= */
+
+    function viewSale(
+        index
+    ) {
+
+        const sale =
+            allSales[index];
+
+
+        if (!sale) {
+            return;
+        }
+
+
+        const items =
+            sale.items || [];
+
+
+        let html = `
+
+            <div class="row g-3 mb-3">
+
+                <div class="col-md-6">
+
+                    <strong>
+                        Bill:
+                    </strong>
+
+                    ${escapeHtml(
+                        sale.bill_number
+                        || "N/A"
+                    )}
+
+                </div>
+
+
+                <div class="col-md-6">
+
+                    <strong>
+                        Customer:
+                    </strong>
+
+                    ${escapeHtml(
+                        sale.customer_name
+                        || "Walk-in"
+                    )}
+
+                </div>
+
+
+                <div class="col-md-6">
+
+                    <strong>
+                        Cashier:
+                    </strong>
+
+                    ${escapeHtml(
+                        sale.cashier_name
+                        || "Cashier"
+                    )}
+
+                </div>
+
+
+                <div class="col-md-6">
+
+                    <strong>
+                        Payment:
+                    </strong>
+
+                    ${escapeHtml(
+                        sale.payment_method
+                        || "CASH"
+                    )}
+
+                </div>
+
+            </div>
+
+
+            <hr>
+
+
+            <div class="table-responsive">
+
+                <table class="table">
+
+                    <thead>
+
+                        <tr>
+
+                            <th>
+                                Product
+                            </th>
+
+                            <th>
+                                Qty
+                            </th>
+
+                            <th>
+                                Price
+                            </th>
+
+                            <th>
+                                Total
+                            </th>
+
+                        </tr>
+
+                    </thead>
+
+
+                    <tbody>
+
+        `;
+
+
+        items.forEach(
+            item => {
+
+                html += `
+
+                    <tr>
+
+                        <td>
+                            ${escapeHtml(
+                                item.product_name
+                                || ""
+                            )}
+                        </td>
+
+                        <td>
+                            ${item.quantity || 0}
+                        </td>
+
+                        <td>
+                            Rs.
+                            ${Number(
+                                item.unit_price
+                                ||
+                                item.selling_price
+                                ||
+                                0
+                            ).toFixed(2)}
+                        </td>
+
+                        <td>
+                            Rs.
+                            ${Number(
+                                item.line_total
+                                || 0
+                            ).toFixed(2)}
+                        </td>
+
+                    </tr>
+
+                `;
+
+            }
+        );
+
+
+        html += `
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+
+            <div class="text-end">
+
+                <h5>
+                    Total:
+                    Rs.
+                    ${Number(
+                        sale.total || 0
+                    ).toFixed(2)}
+                </h5>
+
+                <div>
+                    Cash:
+                    Rs.
+                    ${Number(
+                        sale.cash_received || 0
+                    ).toFixed(2)}
+                </div>
+
+                <div>
+                    Change:
+                    Rs.
+                    ${Number(
+                        sale.change_amount
+                        ||
+                        sale.change
+                        ||
+                        0
+                    ).toFixed(2)}
+                </div>
+
+            </div>
+
+        `;
+
+
+        document.getElementById(
+            "saleDetails"
+        ).innerHTML =
+            html;
+
+
+        const modal =
+            new bootstrap.Modal(
+                document.getElementById(
+                    "saleDetailsModal"
+                )
+            );
+
+
+        modal.show();
+
+    }
+
+
+
+    /* =========================
+       PDF RECEIPT
+    ========================= */
+
+    function downloadReceipt(
+        saleId
+    ) {
+
+        if (!saleId) {
+
+            alert(
+                "Receipt ID not available."
+            );
+
+            return;
+        }
+
+
+        window.open(
+            `/api/sales/${saleId}/receipt`,
+            "_blank"
+        );
+
+    }
+
+
+
+    /* =========================
+       CSV EXPORT
+    ========================= */
+
+    function exportCSV() {
+
+        window.location.href =
+            "/api/sales/export-csv";
+
+    }
+
+
+
+    /* =========================
+       DATE FORMAT
+    ========================= */
+
+    function formatDate(
+        value
+    ) {
+
+        if (!value) {
+            return "";
+        }
+
+
+        const date =
+            new Date(value);
+
+
+        if (
+            Number.isNaN(
+                date.getTime()
+            )
+        ) {
+
+            return String(
+                value
+            );
+
+        }
+
+
+        return date.toLocaleString();
+
+    }
+
+
+
+    /* =========================
+       HTML ESCAPE
+    ========================= */
+
+    function escapeHtml(
+        value
+    ) {
+
+        return String(
+            value ?? ""
+        )
+        .replace(
+            /&/g,
+            "&amp;"
+        )
+        .replace(
+            /</g,
+            "&lt;"
+        )
+        .replace(
+            />/g,
+            "&gt;"
+        )
+        .replace(
+            /"/g,
+            "&quot;"
+        )
+        .replace(
+            /'/g,
+            "&#039;"
+        );
+
+    }
+
+
+
+    /* =========================
+       START
+    ========================= */
+
+    loadSales();
+
 </script>
+
 {% endblock %}

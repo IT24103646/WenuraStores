@@ -1,136 +1,1457 @@
 {% extends 'base.html' %}
+
 {% block title %}WENURA STORES | Products{% endblock %}
+
 {% block page_title %}Products{% endblock %}
+
 {% block content %}
+
 <div class="container-fluid">
+
     <div class="panel">
+
         <div class="row g-3 mb-3">
+
             <div class="col-md-6">
-                <input id="productSearchInput" class="form-control" placeholder="Search products...">
+                <input
+                    id="productSearchInput"
+                    class="form-control"
+                    placeholder="Search products..."
+                >
             </div>
+
             <div class="col-md-6 text-end">
-                <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#productModal">Add Product</button>
+
+                <button
+                    type="button"
+                    class="btn btn-success me-2"
+                    data-bs-toggle="modal"
+                    data-bs-target="#categoryModal">
+                    + Add Category
+                </button>
+
+                <button
+                    type="button"
+                    class="btn btn-primary"
+                    data-bs-toggle="modal"
+                    data-bs-target="#productModal">
+                    + Add Product
+                </button>
+
             </div>
+
         </div>
+
+
+        <!-- =========================
+             PRODUCTS TABLE
+             ========================= -->
+
         <div class="table-responsive">
+
             <table class="table table-striped">
-                <thead><tr><th>ID</th><th>Name</th><th>Barcode</th><th>Category</th><th>Price</th><th>Stock</th><th>Actions</th></tr></thead>
+
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Name</th>
+                        <th>Barcode</th>
+                        <th>Category</th>
+                        <th>Price</th>
+                        <th>Stock</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+
                 <tbody id="productsTableBody"></tbody>
+
             </table>
+
         </div>
+
     </div>
+
 </div>
 
-<div class="modal fade" id="productModal" tabindex="-1">
-  <div class="modal-dialog modal-lg">
-    <div class="modal-content">
-      <div class="modal-header"><h5 class="modal-title">Product</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
-      <div class="modal-body">
-        <form id="productForm">
-          <input type="hidden" id="productId">
-          <div class="row g-3">
-            <div class="col-md-6"><label class="form-label">Product Name</label><input id="product_name" class="form-control" required></div>
-            <div class="col-md-6"><label class="form-label">Barcode</label><input id="barcode" class="form-control" required></div>
-            <div class="col-md-6"><label class="form-label">Category</label><select id="category_id" class="form-select">{% for category in categories %}<option value="{{ category.category_id }}">{{ category.name }}</option>{% endfor %}</select></div>
-            <div class="col-md-6"><label class="form-label">Unit</label><select id="unit" class="form-select"><option value="piece">piece</option><option value="packet">packet</option><option value="bottle">bottle</option><option value="box">box</option><option value="kg">kg</option><option value="g">g</option><option value="litre">litre</option><option value="ml">ml</option></select></div>
-            <div class="col-md-4"><label class="form-label">Buying Price</label><input id="buying_price" type="number" step="0.01" class="form-control" required></div>
-            <div class="col-md-4"><label class="form-label">Selling Price</label><input id="selling_price" type="number" step="0.01" class="form-control" required></div>
-            <div class="col-md-4"><label class="form-label">Discount %</label><input id="product_discount" type="number" step="0.01" min="0" max="100" class="form-control" value="0"></div>
-            <div class="col-md-4"><label class="form-label">Current Stock</label><input id="current_stock" type="number" min="0" class="form-control" required></div>
-            <div class="col-md-4"><label class="form-label">Minimum Stock</label><input id="minimum_stock_level" type="number" min="0" class="form-control" required></div>
-            <div class="col-md-4"><label class="form-label">Expiry Date</label><input id="expiry_date" type="date" class="form-control"></div>
-          </div>
-        </form>
-      </div>
-      <div class="modal-footer"><button class="btn btn-secondary" data-bs-dismiss="modal">Close</button><button id="saveProductBtn" class="btn btn-primary">Save</button></div>
+
+
+<!-- =========================
+     ADD CATEGORY MODAL
+     ========================= -->
+
+<div
+    class="modal fade"
+    id="categoryModal"
+    tabindex="-1"
+    aria-hidden="true">
+
+    <div class="modal-dialog">
+
+        <div class="modal-content">
+
+            <div class="modal-header">
+
+                <h5 class="modal-title">
+                    Add Category
+                </h5>
+
+                <button
+                    type="button"
+                    class="btn-close"
+                    data-bs-dismiss="modal">
+                </button>
+
+            </div>
+
+
+            <div class="modal-body">
+
+                <form id="categoryForm">
+
+                    <div class="mb-3">
+
+                        <label class="form-label">
+                            Category Name
+                        </label>
+
+                        <input
+                            type="text"
+                            id="categoryName"
+                            class="form-control"
+                            placeholder="Enter category name"
+                            required>
+
+                    </div>
+
+
+                    <div class="mb-3">
+
+                        <label class="form-label">
+                            Discount %
+                        </label>
+
+                        <input
+                            type="number"
+                            id="categoryDiscount"
+                            class="form-control"
+                            value="0"
+                            min="0"
+                            max="100"
+                            step="0.01">
+
+                    </div>
+
+                </form>
+
+            </div>
+
+
+            <div class="modal-footer">
+
+                <button
+                    type="button"
+                    class="btn btn-secondary"
+                    data-bs-dismiss="modal">
+                    Close
+                </button>
+
+                <button
+                    type="button"
+                    id="saveCategoryBtn"
+                    class="btn btn-success">
+                    Save Category
+                </button>
+
+            </div>
+
+        </div>
+
     </div>
-  </div>
+
 </div>
+
+
+
+<!-- =========================
+     ADD / EDIT PRODUCT MODAL
+     ========================= -->
+
+<div
+    class="modal fade"
+    id="productModal"
+    tabindex="-1"
+    aria-hidden="true">
+
+    <div class="modal-dialog modal-lg">
+
+        <div class="modal-content">
+
+            <div class="modal-header">
+
+                <h5 class="modal-title">
+                    Product
+                </h5>
+
+                <button
+                    type="button"
+                    class="btn-close"
+                    data-bs-dismiss="modal">
+                </button>
+
+            </div>
+
+
+            <div class="modal-body">
+
+                <form id="productForm">
+
+                    <!-- Hidden Product ID -->
+                    <input
+                        type="hidden"
+                        id="productId">
+
+
+                    <div class="row g-3">
+
+
+                        <!-- Product Name -->
+                        <div class="col-md-6">
+
+                            <label class="form-label">
+                                Product Name
+                            </label>
+
+                            <input
+                                id="product_name"
+                                type="text"
+                                class="form-control"
+                                required>
+
+                        </div>
+
+
+                        <!-- Barcode -->
+                        <div class="col-md-6">
+
+                            <label class="form-label">
+                                Barcode
+                            </label>
+
+                            <input
+                                id="barcode"
+                                type="text"
+                                class="form-control"
+                                required>
+
+                        </div>
+
+
+                        <!-- Category -->
+                        <div class="col-md-6">
+
+                            <label class="form-label">
+                                Category
+                            </label>
+
+                            <select
+                                id="category_id"
+                                class="form-select"
+                                required>
+
+                                <option value="">
+                                    Select Category
+                                </option>
+
+                                {% for category in categories %}
+
+                                <option value="{{ category.id }}">
+                                    {{ category.name }}
+                                </option>
+
+                                {% endfor %}
+
+                            </select>
+
+                        </div>
+
+
+                        <!-- Unit -->
+                        <div class="col-md-6">
+
+                            <label class="form-label">
+                                Unit
+                            </label>
+
+                            <select
+                                id="unit"
+                                class="form-select"
+                                required>
+
+                                <option value="piece">
+                                    piece
+                                </option>
+
+                                <option value="packet">
+                                    packet
+                                </option>
+
+                                <option value="bottle">
+                                    bottle
+                                </option>
+
+                                <option value="box">
+                                    box
+                                </option>
+
+                                <option value="kg">
+                                    kg
+                                </option>
+
+                                <option value="g">
+                                    g
+                                </option>
+
+                                <option value="litre">
+                                    litre
+                                </option>
+
+                                <option value="ml">
+                                    ml
+                                </option>
+
+                            </select>
+
+                        </div>
+
+
+                        <!-- Buying Price -->
+                        <div class="col-md-4">
+
+                            <label class="form-label">
+                                Buying Price
+                            </label>
+
+                            <input
+                                id="buying_price"
+                                type="number"
+                                step="0.01"
+                                min="0"
+                                class="form-control"
+                                required>
+
+                        </div>
+
+
+                        <!-- Selling Price -->
+                        <div class="col-md-4">
+
+                            <label class="form-label">
+                                Selling Price
+                            </label>
+
+                            <input
+                                id="selling_price"
+                                type="number"
+                                step="0.01"
+                                min="0"
+                                class="form-control"
+                                required>
+
+                        </div>
+
+
+                        <!-- Discount -->
+                        <div class="col-md-4">
+
+                            <label class="form-label">
+                                Discount %
+                            </label>
+
+                            <input
+                                id="product_discount"
+                                type="number"
+                                step="0.01"
+                                min="0"
+                                max="100"
+                                class="form-control"
+                                value="0">
+
+                        </div>
+
+
+                        <!-- Current Stock -->
+                        <div class="col-md-4">
+
+                            <label class="form-label">
+                                Current Stock
+                            </label>
+
+                            <input
+                                id="current_stock"
+                                type="number"
+                                min="0"
+                                class="form-control"
+                                required>
+
+                        </div>
+
+
+                        <!-- Minimum Stock -->
+                        <div class="col-md-4">
+
+                            <label class="form-label">
+                                Minimum Stock
+                            </label>
+
+                            <input
+                                id="minimum_stock_level"
+                                type="number"
+                                min="0"
+                                class="form-control"
+                                required>
+
+                        </div>
+
+
+
+                        <!-- Product Image -->
+                        <div class="col-12">
+
+                            <label
+                                for="product_image"
+                                class="form-label fw-semibold">
+                                Product Image
+                            </label>
+
+                            <div
+                                class="border rounded-3 p-3 bg-light">
+
+                                <div class="row g-3 align-items-center">
+
+                                    <div class="col-md-7">
+
+                                        <input
+                                            id="product_image"
+                                            name="product_image"
+                                            type="file"
+                                            class="form-control"
+                                            accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp">
+
+                                        <div class="form-text">
+                                            JPG, JPEG, PNG or WEBP.
+                                            Maximum 5 MB.
+                                        </div>
+
+                                        <div
+                                            id="imageUploadError"
+                                            class="text-danger small mt-2">
+                                        </div>
+
+                                    </div>
+
+                                    <div class="col-md-5 text-center">
+
+                                        <img
+                                            id="productImagePreview"
+                                            src=""
+                                            alt="Product preview"
+                                            style="
+                                                width:140px;
+                                                height:140px;
+                                                object-fit:cover;
+                                                border-radius:14px;
+                                                border:1px solid #dee2e6;
+                                                display:none;
+                                            ">
+
+                                        <div
+                                            id="noProductImage"
+                                            class="text-muted small">
+                                            No image selected
+                                        </div>
+
+                                    </div>
+
+                                </div>
+
+                            </div>
+
+                        </div>
+
+
+                        <!-- Expiry Date -->
+                        <div class="col-md-4">
+
+                            <label class="form-label">
+                                Expiry Date
+                            </label>
+
+                            <input
+                                id="expiry_date"
+                                type="date"
+                                class="form-control">
+
+                        </div>
+
+
+                    </div>
+
+                </form>
+
+            </div>
+
+
+            <div class="modal-footer">
+
+                <button
+                    type="button"
+                    class="btn btn-secondary"
+                    data-bs-dismiss="modal">
+                    Close
+                </button>
+
+                <button
+                    type="button"
+                    id="saveProductBtn"
+                    class="btn btn-primary">
+                    Save
+                </button>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+
 {% endblock %}
-{% block scripts %}
-<script>
-async function loadProducts(query='') {
-  const response = await fetch(`/api/products?q=${encodeURIComponent(query)}`);
-  const data = await response.json();
-  const tbody = document.getElementById('productsTableBody');
-  tbody.innerHTML = data.map(product => `
-    <tr>
-      <td>${product.product_id}</td>
-      <td>${product.product_name}</td>
-      <td>${product.barcode}</td>
-      <td>${product.category_name || 'Uncategorized'}</td>
-      <td>Rs. ${Number(product.selling_price).toFixed(2)}</td>
-      <td>${product.current_stock}</td>
-      <td>
-        <button class="btn btn-sm btn-warning edit-product" data-id="${product.product_id}">Edit</button>
-        <button class="btn btn-sm btn-danger deactivate-product" data-id="${product.product_id}">Deactivate</button>
-      </td>
-    </tr>
-  `).join('');
 
-  document.querySelectorAll('.edit-product').forEach(button => {
-    button.addEventListener('click', () => openEditModal(Number(button.dataset.id)));
-  });
-  document.querySelectorAll('.deactivate-product').forEach(button => {
-    button.addEventListener('click', () => deactivateProduct(Number(button.dataset.id)));
-  });
+
+
+{% block scripts %}
+
+<script>
+
+document.addEventListener("DOMContentLoaded", function () {
+
+    /*
+     * Move Bootstrap modals directly under body.
+     * This prevents sidebar/topbar CSS
+     * from covering the modal.
+     */
+
+    const productModal =
+        document.getElementById("productModal");
+
+    const categoryModal =
+        document.getElementById("categoryModal");
+
+
+    if (productModal) {
+
+        document.body.appendChild(productModal);
+
+    }
+
+
+    if (categoryModal) {
+
+        document.body.appendChild(categoryModal);
+
+    }
+
+});
+
+
+
+/* =========================================================
+   LOAD PRODUCTS
+   ========================================================= */
+
+async function loadProducts(query = '') {
+
+    try {
+
+        const response = await fetch(
+            `/api/products?q=${encodeURIComponent(query)}`
+        );
+
+
+        if (!response.ok) {
+
+            throw new Error(
+                'Failed to load products.'
+            );
+
+        }
+
+
+        const data =
+            await response.json();
+
+
+        const tbody =
+            document.getElementById(
+                'productsTableBody'
+            );
+
+
+        tbody.innerHTML =
+            data.map(product => `
+
+                <tr>
+
+                    <td>
+                        ${
+                            product.image_url
+                                ? `<img
+                                    src="/static/${product.image_url}"
+                                    alt="${product.product_name}"
+                                    style="width:52px;height:52px;object-fit:cover;border-radius:10px;border:1px solid #e5e7eb;">`
+                                : `<span style="font-size:26px;">🛒</span>`
+                        }
+                    </td>
+
+                    <td>
+                        ${product.product_id}
+                    </td>
+
+                    <td>
+                        ${product.product_name}
+                    </td>
+
+                    <td>
+                        ${product.barcode}
+                    </td>
+
+                    <td>
+                        ${product.category_name || 'Uncategorized'}
+                    </td>
+
+                    <td>
+                        Rs.
+                        ${Number(
+                            product.selling_price
+                        ).toFixed(2)}
+                    </td>
+
+                    <td>
+                        ${product.current_stock}
+                    </td>
+
+                    <td>
+
+                        <button
+                            type="button"
+                            class="btn btn-sm btn-warning edit-product"
+                            data-id="${product.product_id}">
+                            Edit
+                        </button>
+
+                        <button
+                            type="button"
+                            class="btn btn-sm btn-danger deactivate-product"
+                            data-id="${product.product_id}">
+                            Deactivate
+                        </button>
+
+                    </td>
+
+                </tr>
+
+            `).join('');
+
+
+        /* Edit buttons */
+
+        document
+            .querySelectorAll('.edit-product')
+            .forEach(button => {
+
+                button.addEventListener(
+                    'click',
+                    function () {
+
+                        openEditModal(
+                            this.dataset.id
+                        );
+
+                    }
+                );
+
+            });
+
+
+        /* Deactivate buttons */
+
+        document
+            .querySelectorAll('.deactivate-product')
+            .forEach(button => {
+
+                button.addEventListener(
+                    'click',
+                    function () {
+
+                        deactivateProduct(
+                            this.dataset.id
+                        );
+
+                    }
+                );
+
+            });
+
+
+    } catch (error) {
+
+        console.error(error);
+
+        alert(
+            'Unable to load products.'
+        );
+
+    }
+
 }
+
+
+
+/* =========================================================
+   OPEN EDIT PRODUCT MODAL
+   ========================================================= */
 
 async function openEditModal(productId) {
-  const response = await fetch(`/api/products/${productId}`);
-  const product = await response.json();
-  document.getElementById('productId').value = product.product_id;
-  document.getElementById('product_name').value = product.product_name;
-  document.getElementById('barcode').value = product.barcode;
-  document.getElementById('category_id').value = product.category_id;
-  document.getElementById('unit').value = product.unit;
-  document.getElementById('buying_price').value = product.buying_price;
-  document.getElementById('selling_price').value = product.selling_price;
-  document.getElementById('product_discount').value = product.product_discount || 0;
-  document.getElementById('current_stock').value = product.current_stock;
-  document.getElementById('minimum_stock_level').value = product.minimum_stock_level;
-  document.getElementById('expiry_date').value = product.expiry_date || '';
-  const modal = new bootstrap.Modal(document.getElementById('productModal'));
-  modal.show();
+
+    try {
+
+        const response =
+            await fetch(
+                `/api/products/${productId}`
+            );
+
+
+        const product =
+            await response.json();
+
+
+        if (!response.ok) {
+
+            alert(
+                product.message ||
+                'Unable to load product.'
+            );
+
+            return;
+
+        }
+
+
+        document.getElementById(
+            'productId'
+        ).value =
+            product.product_id || '';
+
+
+        document.getElementById(
+            'product_name'
+        ).value =
+            product.product_name || '';
+
+
+        document.getElementById(
+            'barcode'
+        ).value =
+            product.barcode || '';
+
+
+        document.getElementById(
+            'category_id'
+        ).value =
+            product.category_id || '';
+
+
+        document.getElementById(
+            'unit'
+        ).value =
+            product.unit || 'piece';
+
+
+        document.getElementById(
+            'buying_price'
+        ).value =
+            product.buying_price || '';
+
+
+        document.getElementById(
+            'selling_price'
+        ).value =
+            product.selling_price || '';
+
+
+        document.getElementById(
+            'product_discount'
+        ).value =
+            product.product_discount || 0;
+
+
+        document.getElementById(
+            'current_stock'
+        ).value =
+            product.current_stock || 0;
+
+
+        document.getElementById(
+            'minimum_stock_level'
+        ).value =
+            product.minimum_stock_level || 0;
+
+
+        document.getElementById(
+            'expiry_date'
+        ).value =
+            product.expiry_date || '';
+
+        const preview =
+            document.getElementById(
+                'productImagePreview'
+            );
+
+        const noImage =
+            document.getElementById(
+                'noProductImage'
+            );
+
+        const imageInput =
+            document.getElementById(
+                'product_image'
+            );
+
+        const imageError =
+            document.getElementById(
+                'imageUploadError'
+            );
+
+        if (imageInput) {
+            imageInput.value = '';
+        }
+
+        if (imageError) {
+            imageError.textContent = '';
+        }
+
+        if (preview && noImage) {
+
+            if (product.image_url) {
+
+                preview.src =
+                    `/static/${product.image_url}`;
+
+                preview.style.display =
+                    'inline-block';
+
+                noImage.style.display =
+                    'none';
+
+            } else {
+
+                preview.src = '';
+
+                preview.style.display =
+                    'none';
+
+                noImage.style.display =
+                    'block';
+            }
+        }
+
+
+        const modal =
+            new bootstrap.Modal(
+                document.getElementById(
+                    'productModal'
+                )
+            );
+
+
+        modal.show();
+
+
+    } catch (error) {
+
+        console.error(error);
+
+        alert(
+            'Error loading product.'
+        );
+
+    }
+
 }
+
+
+
+/* =========================================================
+   DEACTIVATE PRODUCT
+   ========================================================= */
 
 async function deactivateProduct(productId) {
-  const response = await fetch(`/api/products/${productId}`, { method: 'DELETE' });
-  const result = await response.json();
-  alert(result.message || 'Product deactivated.');
-  loadProducts();
+
+    if (
+        !confirm(
+            'Are you sure you want to deactivate this product?'
+        )
+    ) {
+
+        return;
+
+    }
+
+
+    try {
+
+        const response =
+            await fetch(
+                `/api/products/${productId}`,
+                {
+                    method: 'DELETE'
+                }
+            );
+
+
+        const result =
+            await response.json();
+
+
+        alert(
+            result.message ||
+            'Product deactivated.'
+        );
+
+
+        if (response.ok) {
+
+            loadProducts();
+
+        }
+
+
+    } catch (error) {
+
+        console.error(error);
+
+        alert(
+            'Error deactivating product.'
+        );
+
+    }
+
 }
+
+
+
+/* =========================================================
+   SAVE PRODUCT
+   ========================================================= */
 
 async function saveProduct() {
-  const payload = {
-    product_id: document.getElementById('productId').value || null,
-    product_name: document.getElementById('product_name').value,
-    barcode: document.getElementById('barcode').value,
-    category_id: document.getElementById('category_id').value,
-    buying_price: document.getElementById('buying_price').value,
-    selling_price: document.getElementById('selling_price').value,
-    current_stock: document.getElementById('current_stock').value,
-    minimum_stock_level: document.getElementById('minimum_stock_level').value,
-    unit: document.getElementById('unit').value,
-    product_discount: document.getElementById('product_discount').value,
-    expiry_date: document.getElementById('expiry_date').value || null
-  };
-  const method = payload.product_id ? 'PUT' : 'POST';
-  const response = await fetch('/api/products', {
-    method,
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(payload)
-  });
-  const result = await response.json();
-  alert(result.message || 'Saved.');
-  const modal = bootstrap.Modal.getInstance(document.getElementById('productModal'));
-  modal.hide();
-  document.getElementById('productForm').reset();
-  loadProducts();
+
+    const form =
+        document.getElementById(
+            'productForm'
+        );
+
+
+    /* Browser validation */
+
+    if (!form.checkValidity()) {
+
+        form.reportValidity();
+
+        return;
+
+    }
+
+
+    /* IMPORTANT:
+       Get actual category MongoDB ID
+    */
+
+    const categoryId =
+        document.getElementById(
+            'category_id'
+        ).value;
+
+
+    if (!categoryId) {
+
+        alert(
+            'Please select a category.'
+        );
+
+        return;
+
+    }
+
+
+    const productId =
+        document.getElementById(
+            'productId'
+        ).value;
+
+
+    const formData =
+        new FormData(form);
+
+    formData.set(
+        'product_id',
+        productId || ''
+    );
+
+    formData.set(
+        'product_name',
+        document.getElementById(
+            'product_name'
+        ).value.trim()
+    );
+
+    formData.set(
+        'barcode',
+        document.getElementById(
+            'barcode'
+        ).value.trim()
+    );
+
+    formData.set(
+        'category_id',
+        categoryId
+    );
+
+    formData.set(
+        'buying_price',
+        document.getElementById(
+            'buying_price'
+        ).value
+    );
+
+    formData.set(
+        'selling_price',
+        document.getElementById(
+            'selling_price'
+        ).value
+    );
+
+    formData.set(
+        'current_stock',
+        document.getElementById(
+            'current_stock'
+        ).value
+    );
+
+    formData.set(
+        'minimum_stock_level',
+        document.getElementById(
+            'minimum_stock_level'
+        ).value
+    );
+
+    formData.set(
+        'unit',
+        document.getElementById(
+            'unit'
+        ).value
+    );
+
+    formData.set(
+        'product_discount',
+        document.getElementById(
+            'product_discount'
+        ).value
+    );
+
+    formData.set(
+        'expiry_date',
+        document.getElementById(
+            'expiry_date'
+        ).value || ''
+    );
+
+    const imageInput =
+        document.getElementById(
+            'product_image'
+        );
+
+    const imageError =
+        document.getElementById(
+            'imageUploadError'
+        );
+
+    if (
+        imageInput.files.length > 0
+    ) {
+
+        const file =
+            imageInput.files[0];
+
+        const allowedTypes = [
+            'image/jpeg',
+            'image/png',
+            'image/webp'
+        ];
+
+        const maxSize =
+            5 * 1024 * 1024;
+
+        if (
+            !allowedTypes.includes(
+                file.type
+            )
+        ) {
+
+            imageError.textContent =
+                'Please select a JPG, JPEG, PNG or WEBP image.';
+
+            imageInput.focus();
+
+            return;
+        }
+
+        if (
+            file.size > maxSize
+        ) {
+
+            imageError.textContent =
+                'Image must be 5 MB or smaller.';
+
+            imageInput.focus();
+
+            return;
+        }
+
+    }
+
+    const method =
+        productId
+            ? 'PUT'
+            : 'POST';
+
+
+    try {
+
+        const response =
+            await fetch(
+                '/api/products',
+                {
+                    method: method,
+                    body: formData
+                }
+            );
+
+
+        const result =
+            await response.json();
+
+
+        if (!response.ok) {
+
+            alert(
+                result.message ||
+                'Failed to save product.'
+            );
+
+            return;
+
+        }
+
+
+        alert(
+            result.message ||
+            'Product saved successfully.'
+        );
+
+
+        /* Close modal */
+
+        const modalElement =
+            document.getElementById(
+                'productModal'
+            );
+
+
+        const modal =
+            bootstrap.Modal.getInstance(
+                modalElement
+            );
+
+
+        if (modal) {
+
+            modal.hide();
+
+        }
+
+
+        /* Reset form */
+
+        form.reset();
+
+
+        document.getElementById(
+            'productId'
+        ).value = '';
+
+        const imageInputAfterSave =
+            document.getElementById(
+                'product_image'
+            );
+
+        const previewAfterSave =
+            document.getElementById(
+                'productImagePreview'
+            );
+
+        const noImageAfterSave =
+            document.getElementById(
+                'noProductImage'
+            );
+
+        const imageErrorAfterSave =
+            document.getElementById(
+                'imageUploadError'
+            );
+
+        if (imageInputAfterSave) {
+            imageInputAfterSave.value = '';
+        }
+
+        if (previewAfterSave) {
+            previewAfterSave.src = '';
+            previewAfterSave.style.display =
+                'none';
+        }
+
+        if (noImageAfterSave) {
+            noImageAfterSave.style.display =
+                'block';
+        }
+
+        if (imageErrorAfterSave) {
+            imageErrorAfterSave.textContent = '';
+        }
+
+
+        /* Reload products */
+
+        loadProducts();
+
+
+    } catch (error) {
+
+        console.error(error);
+
+        alert(
+            'Error saving product.'
+        );
+
+    }
+
 }
 
-document.getElementById('productSearchInput').addEventListener('input', (e) => loadProducts(e.target.value));
-document.getElementById('saveProductBtn').addEventListener('click', saveProduct);
+
+
+/* =========================================================
+   SAVE CATEGORY
+   ========================================================= */
+
+async function saveCategory() {
+
+    const name =
+        document.getElementById(
+            'categoryName'
+        ).value.trim();
+
+
+    const discount =
+        document.getElementById(
+            'categoryDiscount'
+        ).value || 0;
+
+
+    if (!name) {
+
+        alert(
+            'Please enter a category name.'
+        );
+
+        return;
+
+    }
+
+
+    try {
+
+        const response =
+            await fetch(
+                '/api/categories',
+                {
+                    method: 'POST',
+
+                    headers: {
+                        'Content-Type':
+                            'application/json'
+                    },
+
+                    body:
+                        JSON.stringify({
+
+                            name: name,
+
+                            /*
+                             * Backend expects
+                             * discount_percent
+                             */
+
+                            discount_percent:
+                                discount
+
+                        })
+                }
+            );
+
+
+        const result =
+            await response.json();
+
+
+        if (!response.ok) {
+
+            alert(
+                result.message ||
+                'Failed to create category.'
+            );
+
+            return;
+
+        }
+
+
+        alert(
+            result.message ||
+            'Category created successfully.'
+        );
+
+
+        /* Close modal */
+
+        const modalElement =
+            document.getElementById(
+                'categoryModal'
+            );
+
+
+        const modal =
+            bootstrap.Modal.getInstance(
+                modalElement
+            );
+
+
+        if (modal) {
+
+            modal.hide();
+
+        }
+
+
+        /* Reset category form */
+
+        document.getElementById(
+            'categoryForm'
+        ).reset();
+
+
+        document.getElementById(
+            'categoryDiscount'
+        ).value = 0;
+
+
+        /*
+         * Reload page so newly-created
+         * category appears in dropdown.
+         */
+
+        location.reload();
+
+
+    } catch (error) {
+
+        console.error(error);
+
+        alert(
+            'Error creating category.'
+        );
+
+    }
+
+}
+
+
+
+/* =========================================================
+   EVENT LISTENERS
+   ========================================================= */
+
+
+/* Product search */
+
+document
+    .getElementById(
+        'productSearchInput'
+    )
+    .addEventListener(
+        'input',
+        function (event) {
+
+            loadProducts(
+                event.target.value
+            );
+
+        }
+    );
+
+
+
+/* Save product */
+
+document
+    .getElementById(
+        'saveProductBtn'
+    )
+    .addEventListener(
+        'click',
+        saveProduct
+    );
+
+
+
+/* Save category */
+
+document
+    .getElementById(
+        'saveCategoryBtn'
+    )
+    .addEventListener(
+        'click',
+        saveCategory
+    );
+
+
+
+/* Load products when page opens */
+
 loadProducts();
+
 </script>
+
 {% endblock %}

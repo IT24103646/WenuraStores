@@ -1,49 +1,1238 @@
 {% extends 'base.html' %}
-{% block title %}WENURA STORES | Expenses{% endblock %}
-{% block page_title %}Expenses{% endblock %}
-{% block content %}
-<div class="container-fluid">
-  <div class="panel mb-4">
-    <h5>Add Expense</h5>
-    <form id="expenseForm" class="row g-3">
-      <div class="col-md-3"><label class="form-label">Category</label><input id="expenseCategory" class="form-control" required></div>
-      <div class="col-md-3"><label class="form-label">Amount</label><input id="expenseAmount" type="number" step="0.01" class="form-control" required></div>
-      <div class="col-md-3"><label class="form-label">Date</label><input id="expenseDate" type="date" class="form-control" required></div>
-      <div class="col-md-3"><label class="form-label">Description</label><input id="expenseDescription" class="form-control"></div>
-      <div class="col-12"><button class="btn btn-primary" type="submit">Save Expense</button></div>
-    </form>
-  </div>
-  <div class="panel">
-    <div class="table-responsive">
-      <table class="table table-striped"><thead><tr><th>Category</th><th>Amount</th><th>Description</th><th>Date</th></tr></thead><tbody id="expensesTableBody"></tbody></table>
-    </div>
-  </div>
-</div>
-{% endblock %}
-{% block scripts %}
-<script>
-async function loadExpenses() {
-  const response = await fetch('/api/expenses');
-  const data = await response.json();
-  document.getElementById('expensesTableBody').innerHTML = data.map(item => `
-    <tr><td>${item.category}</td><td>Rs. ${Number(item.amount).toFixed(2)}</td><td>${item.description || '-'}</td><td>${item.expense_date}</td></tr>
-  `).join('');
-}
 
-document.getElementById('expenseForm').addEventListener('submit', async (e) => {
-  e.preventDefault();
-  const payload = {
-    category: document.getElementById('expenseCategory').value,
-    amount: document.getElementById('expenseAmount').value,
-    expense_date: document.getElementById('expenseDate').value,
-    description: document.getElementById('expenseDescription').value
-  };
-  const response = await fetch('/api/expenses', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
-  const result = await response.json();
-  alert(result.message || 'Saved.');
-  e.target.reset();
-  loadExpenses();
-});
-loadExpenses();
+{% block title %}
+WENURA STORES | Expenses
+{% endblock %}
+
+{% block page_title %}
+Expenses
+{% endblock %}
+
+
+{% block content %}
+
+<div class="container-fluid">
+
+
+    <!-- =========================
+         HEADER
+    ========================= -->
+
+    <div class="panel mb-4">
+
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
+
+            <div>
+
+                <h4 class="mb-1">
+                    Expense Management
+                </h4>
+
+                <p class="text-muted mb-0">
+                    Record and manage business expenses.
+                </p>
+
+            </div>
+
+
+            <button
+                type="button"
+                class="btn btn-primary"
+                onclick="openExpenseForm()"
+            >
+                + Add Expense
+            </button>
+
+        </div>
+
+    </div>
+
+
+
+    <!-- =========================
+         SUMMARY
+    ========================= -->
+
+    <div class="row g-3 mb-4">
+
+
+        <div class="col-md-4">
+
+            <div class="panel">
+
+                <div class="text-muted">
+                    Total Expenses
+                </div>
+
+                <h3
+                    id="totalExpenses"
+                    class="mb-0"
+                >
+                    Rs. 0.00
+                </h3>
+
+            </div>
+
+        </div>
+
+
+        <div class="col-md-4">
+
+            <div class="panel">
+
+                <div class="text-muted">
+                    Number of Expenses
+                </div>
+
+                <h3
+                    id="expenseCount"
+                    class="mb-0"
+                >
+                    0
+                </h3>
+
+            </div>
+
+        </div>
+
+
+        <div class="col-md-4">
+
+            <div class="panel">
+
+                <div class="text-muted">
+                    Average Expense
+                </div>
+
+                <h3
+                    id="averageExpense"
+                    class="mb-0"
+                >
+                    Rs. 0.00
+                </h3>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+
+    <!-- =========================
+         ADD EXPENSE
+    ========================= -->
+
+    <div
+        class="panel mb-4"
+        id="expenseFormPanel"
+        style="display: none;"
+    >
+
+        <div class="d-flex justify-content-between align-items-center mb-3">
+
+            <h5 class="mb-0">
+                Add Expense
+            </h5>
+
+
+            <button
+                type="button"
+                class="btn-close"
+                onclick="closeExpenseForm()"
+            ></button>
+
+        </div>
+
+
+        <form id="expenseForm">
+
+            <div class="row g-3">
+
+
+                <!-- CATEGORY -->
+
+                <div class="col-md-3">
+
+                    <label
+                        for="expenseCategory"
+                        class="form-label"
+                    >
+                        Category
+                    </label>
+
+                    <input
+                        id="expenseCategory"
+                        type="text"
+                        class="form-control"
+                        placeholder="e.g. Electricity"
+                        required
+                    >
+
+                </div>
+
+
+
+                <!-- AMOUNT -->
+
+                <div class="col-md-3">
+
+                    <label
+                        for="expenseAmount"
+                        class="form-label"
+                    >
+                        Amount
+                    </label>
+
+                    <div class="input-group">
+
+                        <span class="input-group-text">
+                            Rs.
+                        </span>
+
+                        <input
+                            id="expenseAmount"
+                            type="number"
+                            min="0"
+                            step="0.01"
+                            class="form-control"
+                            placeholder="0.00"
+                            required
+                        >
+
+                    </div>
+
+                </div>
+
+
+
+                <!-- DATE -->
+
+                <div class="col-md-3">
+
+                    <label
+                        for="expenseDate"
+                        class="form-label"
+                    >
+                        Date
+                    </label>
+
+                    <input
+                        id="expenseDate"
+                        type="date"
+                        class="form-control"
+                        required
+                    >
+
+                </div>
+
+
+
+                <!-- DESCRIPTION -->
+
+                <div class="col-md-3">
+
+                    <label
+                        for="expenseDescription"
+                        class="form-label"
+                    >
+                        Description
+                    </label>
+
+                    <input
+                        id="expenseDescription"
+                        type="text"
+                        class="form-control"
+                        placeholder="Optional"
+                    >
+
+                </div>
+
+
+
+                <!-- BUTTONS -->
+
+                <div class="col-12">
+
+                    <button
+                        type="submit"
+                        id="saveExpenseBtn"
+                        class="btn btn-primary"
+                    >
+                        Save Expense
+                    </button>
+
+
+                    <button
+                        type="button"
+                        class="btn btn-outline-secondary"
+                        onclick="closeExpenseForm()"
+                    >
+                        Cancel
+                    </button>
+
+                </div>
+
+            </div>
+
+        </form>
+
+    </div>
+
+
+
+    <!-- =========================
+         FILTERS
+    ========================= -->
+
+    <div class="panel mb-4">
+
+        <div class="row g-3">
+
+
+            <div class="col-md-5">
+
+                <label class="form-label">
+                    Search
+                </label>
+
+                <input
+                    id="expenseSearch"
+                    type="text"
+                    class="form-control"
+                    placeholder="Search category or description..."
+                >
+
+            </div>
+
+
+            <div class="col-md-3">
+
+                <label class="form-label">
+                    From Date
+                </label>
+
+                <input
+                    id="expenseFromDate"
+                    type="date"
+                    class="form-control"
+                >
+
+            </div>
+
+
+            <div class="col-md-3">
+
+                <label class="form-label">
+                    To Date
+                </label>
+
+                <input
+                    id="expenseToDate"
+                    type="date"
+                    class="form-control"
+                >
+
+            </div>
+
+
+            <div class="col-md-1 d-flex align-items-end">
+
+                <button
+                    type="button"
+                    class="btn btn-outline-secondary"
+                    onclick="clearExpenseFilters()"
+                    title="Clear filters"
+                >
+                    ✕
+                </button>
+
+            </div>
+
+
+        </div>
+
+    </div>
+
+
+
+    <!-- =========================
+         EXPENSE TABLE
+    ========================= -->
+
+    <div class="panel">
+
+        <div class="table-responsive">
+
+            <table class="table table-striped table-hover align-middle">
+
+                <thead>
+
+                    <tr>
+
+                        <th>
+                            Category
+                        </th>
+
+                        <th>
+                            Amount
+                        </th>
+
+                        <th>
+                            Description
+                        </th>
+
+                        <th>
+                            Date
+                        </th>
+
+                    </tr>
+
+                </thead>
+
+
+                <tbody id="expensesTableBody">
+
+                    <tr>
+
+                        <td
+                            colspan="4"
+                            class="text-center"
+                        >
+                            Loading expenses...
+                        </td>
+
+                    </tr>
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}
+
+
+
+{% block scripts %}
+
+<script>
+
+    /* =========================================
+       DATA
+    ========================================= */
+
+    let allExpenses = [];
+
+
+
+    /* =========================================
+       OPEN FORM
+    ========================================= */
+
+    function openExpenseForm() {
+
+        document.getElementById(
+            "expenseFormPanel"
+        ).style.display =
+            "block";
+
+
+        const dateInput =
+            document.getElementById(
+                "expenseDate"
+            );
+
+
+        if (!dateInput.value) {
+
+            const today =
+                new Date();
+
+
+            const year =
+                today.getFullYear();
+
+
+            const month =
+                String(
+                    today.getMonth() + 1
+                ).padStart(
+                    2,
+                    "0"
+                );
+
+
+            const day =
+                String(
+                    today.getDate()
+                ).padStart(
+                    2,
+                    "0"
+                );
+
+
+            dateInput.value =
+                `${year}-${month}-${day}`;
+
+        }
+
+
+        document.getElementById(
+            "expenseCategory"
+        ).focus();
+
+    }
+
+
+
+    /* =========================================
+       CLOSE FORM
+    ========================================= */
+
+    function closeExpenseForm() {
+
+        document.getElementById(
+            "expenseFormPanel"
+        ).style.display =
+            "none";
+
+    }
+
+
+
+    /* =========================================
+       LOAD EXPENSES
+    ========================================= */
+
+    async function loadExpenses() {
+
+        const tbody =
+            document.getElementById(
+                "expensesTableBody"
+            );
+
+
+        tbody.innerHTML = `
+            <tr>
+                <td
+                    colspan="4"
+                    class="text-center"
+                >
+                    Loading expenses...
+                </td>
+            </tr>
+        `;
+
+
+        try {
+
+            const response =
+                await fetch(
+                    "/api/expenses"
+                );
+
+
+            const data =
+                await response.json();
+
+
+            if (!response.ok) {
+
+                throw new Error(
+                    data.message
+                    ||
+                    "Unable to load expenses."
+                );
+
+            }
+
+
+            allExpenses =
+                Array.isArray(data)
+                    ? data
+                    : (
+                        data.expenses
+                        ||
+                        []
+                    );
+
+
+            updateExpenseSummary(
+                allExpenses
+            );
+
+
+            renderExpenses(
+                allExpenses
+            );
+
+
+        } catch (error) {
+
+            console.error(
+                error
+            );
+
+
+            tbody.innerHTML = `
+                <tr>
+                    <td
+                        colspan="4"
+                        class="text-center text-danger"
+                    >
+                        ${escapeHtml(
+                            error.message
+                        )}
+                    </td>
+                </tr>
+            `;
+
+        }
+
+    }
+
+
+
+    /* =========================================
+       RENDER
+    ========================================= */
+
+    function renderExpenses(
+        expenses
+    ) {
+
+        const tbody =
+            document.getElementById(
+                "expensesTableBody"
+            );
+
+
+        if (!expenses.length) {
+
+            tbody.innerHTML = `
+                <tr>
+                    <td
+                        colspan="4"
+                        class="text-center text-muted"
+                    >
+                        No expenses found.
+                    </td>
+                </tr>
+            `;
+
+            return;
+
+        }
+
+
+        tbody.innerHTML =
+            expenses.map(
+                expense => {
+
+                    const amount =
+                        Number(
+                            expense.amount
+                            || 0
+                        );
+
+
+                    return `
+
+                        <tr>
+
+                            <td>
+
+                                <strong>
+                                    ${escapeHtml(
+                                        expense.category
+                                        || ""
+                                    )}
+                                </strong>
+
+                            </td>
+
+
+                            <td>
+
+                                <strong>
+                                    Rs.
+                                    ${amount.toFixed(2)}
+                                </strong>
+
+                            </td>
+
+
+                            <td>
+
+                                ${escapeHtml(
+                                    expense.description
+                                    || "-"
+                                )}
+
+                            </td>
+
+
+                            <td>
+
+                                ${formatDate(
+                                    expense.expense_date
+                                )}
+
+                            </td>
+
+                        </tr>
+
+                    `;
+
+                }
+            ).join("");
+
+    }
+
+
+
+    /* =========================================
+       SUMMARY
+    ========================================= */
+
+    function updateExpenseSummary(
+        expenses
+    ) {
+
+        const count =
+            expenses.length;
+
+
+        const total =
+            expenses.reduce(
+                (
+                    sum,
+                    expense
+                ) =>
+                    sum +
+                    Number(
+                        expense.amount
+                        || 0
+                    ),
+                0
+            );
+
+
+        const average =
+            count > 0
+                ? total / count
+                : 0;
+
+
+        document.getElementById(
+            "totalExpenses"
+        ).textContent =
+            "Rs. "
+            +
+            total.toFixed(2);
+
+
+        document.getElementById(
+            "expenseCount"
+        ).textContent =
+            count;
+
+
+        document.getElementById(
+            "averageExpense"
+        ).textContent =
+            "Rs. "
+            +
+            average.toFixed(2);
+
+    }
+
+
+
+    /* =========================================
+       FILTER
+    ========================================= */
+
+    function applyExpenseFilters() {
+
+        const search =
+            document.getElementById(
+                "expenseSearch"
+            )
+            .value
+            .trim()
+            .toLowerCase();
+
+
+        const from =
+            document.getElementById(
+                "expenseFromDate"
+            ).value;
+
+
+        const to =
+            document.getElementById(
+                "expenseToDate"
+            ).value;
+
+
+        const filtered =
+            allExpenses.filter(
+                expense => {
+
+                    const category =
+                        String(
+                            expense.category
+                            || ""
+                        ).toLowerCase();
+
+
+                    const description =
+                        String(
+                            expense.description
+                            || ""
+                        ).toLowerCase();
+
+
+                    const matchesSearch =
+                        !search
+                        ||
+                        category.includes(
+                            search
+                        )
+                        ||
+                        description.includes(
+                            search
+                        );
+
+
+                    let matchesDate =
+                        true;
+
+
+                    const expenseDate =
+                        String(
+                            expense.expense_date
+                            || ""
+                        );
+
+
+                    if (
+                        from
+                        &&
+                        expenseDate
+                    ) {
+
+                        matchesDate =
+                            expenseDate >=
+                            from;
+
+                    }
+
+
+                    if (
+                        to
+                        &&
+                        expenseDate
+                    ) {
+
+                        matchesDate =
+                            matchesDate
+                            &&
+                            expenseDate <=
+                            to;
+
+                    }
+
+
+                    return (
+                        matchesSearch
+                        &&
+                        matchesDate
+                    );
+
+                }
+            );
+
+
+        renderExpenses(
+            filtered
+        );
+
+
+        updateExpenseSummary(
+            filtered
+        );
+
+    }
+
+
+
+    /* =========================================
+       SAVE EXPENSE
+    ========================================= */
+
+    document.getElementById(
+        "expenseForm"
+    ).addEventListener(
+        "submit",
+        async function(event) {
+
+            event.preventDefault();
+
+
+            const category =
+                document.getElementById(
+                    "expenseCategory"
+                )
+                .value
+                .trim();
+
+
+            const amount =
+                Number(
+                    document.getElementById(
+                        "expenseAmount"
+                    ).value
+                );
+
+
+            const date =
+                document.getElementById(
+                    "expenseDate"
+                ).value;
+
+
+            const description =
+                document.getElementById(
+                    "expenseDescription"
+                )
+                .value
+                .trim();
+
+
+            /* -------------------------------------
+               VALIDATION
+            ------------------------------------- */
+
+            if (!category) {
+
+                alert(
+                    "Please enter an expense category."
+                );
+
+                return;
+
+            }
+
+
+            if (
+                Number.isNaN(amount)
+                ||
+                amount <= 0
+            ) {
+
+                alert(
+                    "Please enter a valid expense amount."
+                );
+
+                return;
+
+            }
+
+
+            if (!date) {
+
+                alert(
+                    "Please select an expense date."
+                );
+
+                return;
+
+            }
+
+
+            const payload = {
+
+                category:
+                    category,
+
+                amount:
+                    amount,
+
+                expense_date:
+                    date,
+
+                description:
+                    description
+
+            };
+
+
+            const button =
+                document.getElementById(
+                    "saveExpenseBtn"
+                );
+
+
+            button.disabled =
+                true;
+
+
+            button.textContent =
+                "Saving...";
+
+
+            try {
+
+                const response =
+                    await fetch(
+                        "/api/expenses",
+                        {
+
+                            method:
+                                "POST",
+
+                            headers: {
+
+                                "Content-Type":
+                                    "application/json"
+
+                            },
+
+                            body:
+                                JSON.stringify(
+                                    payload
+                                )
+
+                        }
+                    );
+
+
+                const result =
+                    await response.json();
+
+
+                if (!response.ok) {
+
+                    throw new Error(
+                        result.message
+                        ||
+                        "Unable to save expense."
+                    );
+
+                }
+
+
+                alert(
+                    result.message
+                    ||
+                    "Expense saved successfully."
+                );
+
+
+                document.getElementById(
+                    "expenseForm"
+                ).reset();
+
+
+                closeExpenseForm();
+
+
+                loadExpenses();
+
+
+            } catch (error) {
+
+                console.error(
+                    error
+                );
+
+
+                alert(
+                    error.message
+                );
+
+
+            } finally {
+
+                button.disabled =
+                    false;
+
+
+                button.textContent =
+                    "Save Expense";
+
+            }
+
+        }
+    );
+
+
+
+    /* =========================================
+       FILTER EVENTS
+    ========================================= */
+
+    document.getElementById(
+        "expenseSearch"
+    ).addEventListener(
+        "input",
+        applyExpenseFilters
+    );
+
+
+    document.getElementById(
+        "expenseFromDate"
+    ).addEventListener(
+        "change",
+        applyExpenseFilters
+    );
+
+
+    document.getElementById(
+        "expenseToDate"
+    ).addEventListener(
+        "change",
+        applyExpenseFilters
+    );
+
+
+
+    /* =========================================
+       CLEAR FILTERS
+    ========================================= */
+
+    function clearExpenseFilters() {
+
+        document.getElementById(
+            "expenseSearch"
+        ).value = "";
+
+
+        document.getElementById(
+            "expenseFromDate"
+        ).value = "";
+
+
+        document.getElementById(
+            "expenseToDate"
+        ).value = "";
+
+
+        updateExpenseSummary(
+            allExpenses
+        );
+
+
+        renderExpenses(
+            allExpenses
+        );
+
+    }
+
+
+
+    /* =========================================
+       DATE FORMAT
+    ========================================= */
+
+    function formatDate(
+        value
+    ) {
+
+        if (!value) {
+
+            return "-";
+
+        }
+
+
+        const text =
+            String(value);
+
+
+        if (
+            /^\d{4}-\d{2}-\d{2}$/.test(
+                text
+            )
+        ) {
+
+            return text;
+
+        }
+
+
+        const date =
+            new Date(
+                value
+            );
+
+
+        if (
+            Number.isNaN(
+                date.getTime()
+            )
+        ) {
+
+            return text;
+
+        }
+
+
+        return date.toLocaleDateString();
+
+    }
+
+
+
+    /* =========================================
+       ESCAPE HTML
+    ========================================= */
+
+    function escapeHtml(
+        value
+    ) {
+
+        return String(
+            value ?? ""
+        )
+        .replace(
+            /&/g,
+            "&amp;"
+        )
+        .replace(
+            /</g,
+            "&lt;"
+        )
+        .replace(
+            />/g,
+            "&gt;"
+        )
+        .replace(
+            /"/g,
+            "&quot;"
+        )
+        .replace(
+            /'/g,
+            "&#039;"
+        );
+
+    }
+
+
+
+    /* =========================================
+       START
+    ========================================= */
+
+    loadExpenses();
+
 </script>
+
 {% endblock %}

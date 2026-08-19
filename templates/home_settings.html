@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WENURA STORES</title>
+    <style>
+        * { box-sizing: border-box; }
+        body {
+            margin: 0;
+            min-height: 100vh;
+            font-family: Arial, sans-serif;
+            color: white;
+            background: linear-gradient(135deg, #a62b1d, #c43a25);
+        }
+        .nav {
+            height: 92px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 48px;
+            background: rgba(60, 12, 8, .45);
+        }
+        .brand {
+            font-size: 36px;
+            font-weight: 900;
+            letter-spacing: 3px;
+        }
+        .nav-links {
+            display: flex;
+            align-items: center;
+            gap: 36px;
+        }
+        .nav-links a {
+            color: white;
+            text-decoration: none;
+            font-size: 19px;
+            font-weight: 600;
+        }
+        .login {
+            background: #090909;
+            padding: 14px 26px;
+            border-radius: 32px;
+        }
+        .hero {
+            text-align: center;
+            padding: 105px 30px 70px;
+        }
+        .tagline {
+            font-size: 32px;
+            font-weight: 900;
+            letter-spacing: 2px;
+        }
+        .title {
+            margin: 22px 0 45px;
+            font-size: 86px;
+            line-height: .95;
+            font-weight: 900;
+            letter-spacing: 3px;
+            text-shadow: 8px 8px rgba(80, 20, 10, .5);
+        }
+        .items {
+            display: flex;
+            justify-content: center;
+            gap: 18px;
+            margin-bottom: 55px;
+        }
+        .fruit {
+            width: 125px;
+            height: 125px;
+            border-radius: 50%;
+            background: #f2761d;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 58px;
+        }
+        .stats {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 28px;
+        }
+        .stat {
+            min-width: 230px;
+            padding: 25px;
+            border-radius: 24px;
+            background: rgba(80, 18, 10, .55);
+        }
+        .stat strong {
+            display: block;
+            font-size: 50px;
+        }
+        .stat span {
+            font-size: 18px;
+        }
+        .shop {
+            display: inline-block;
+            padding: 20px 38px;
+            border-radius: 35px;
+            background: white;
+            color: #111;
+            text-decoration: none;
+            font-size: 20px;
+            font-weight: 700;
+        }
+        @media (max-width: 800px) {
+            .nav { padding: 0 20px; }
+            .nav-links a:not(.login) { display: none; }
+            .title { font-size: 55px; }
+            .tagline { font-size: 22px; }
+            .items { flex-wrap: wrap; }
+            .stats { flex-direction: column; }
+        }
+    </style>
+</head>
+<body>
+
+<nav class="nav">
+    <div class="brand">WENURA</div>
+    <div class="nav-links">
+        <a href="/">Home</a>
+        <a href="/market">Market</a>
+        <a href="/login" class="login">Login 👤</a>
+    </div>
+</nav>
+
+<section class="hero">
+    <div class="tagline">FRESH &amp; ESSENTIAL GROCERY</div>
+    <div class="title">WENURA</div>
+
+    <div class="items">
+        <div class="fruit">🍅</div>
+        <div class="fruit">🥕</div>
+        <div class="fruit">🥬</div>
+        <div class="fruit">🫑</div>
+        <div class="fruit">🌶️</div>
+    </div>
+
+    <div class="stats">
+        <div class="stat">
+            <strong>4.9</strong>
+            <span>★★★★★</span>
+            <br>
+            <span>Customer Rating</span>
+        </div>
+
+        <a class="shop" href="/market">Shop Our Market 🛒</a>
+
+        <div class="stat">
+            <strong>5K+</strong>
+            <span>Satisfied Customers</span>
+        </div>
+    </div>
+</section>
+
+</body>
+</html>
